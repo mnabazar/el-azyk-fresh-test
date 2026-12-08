@@ -150,7 +150,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#eaf7ed 0,transparent 34%),#f7
 .primary-btn{background:linear-gradient(135deg,#199453,#116c3d);border-radius:14px}
 .product{position:relative;border-radius:20px;border-color:#e4eee6;box-shadow:0 7px 24px #153e2508;padding:14px}
 .product-img{height:165px;border-radius:15px;background:linear-gradient(145deg,#f5faf6,#edf7ef);position:relative}
-.product-img img{object-fit:contain!important;transform:none!important;padding:18px!important
+.product-img img{object-fit:contain!important;transform:none!important;padding:18px!important}
 .product h3{min-height:34px}
 .fav-btn{position:absolute;right:9px;top:9px;width:34px;height:34px;border:0;border-radius:50%;background:#ffffffed;color:#e04c68;font-size:21px;box-shadow:0 3px 12px #173d2815;z-index:2}
 .fav-btn.selected{background:#fff0f2;color:#d72d53}
