@@ -164,7 +164,7 @@ body{background:radial-gradient(ellipse at 12% 0%,#eaf7ed 0,transparent 34%),#f7
 @media(max-width:700px){.promo-strip,.track-panel{margin:18px 12px 28px;padding:22px;}.promo-emoji{font-size:36px}.promo-strip h2,.track-panel h2{font-size:21px}.track-panel form{display:grid}.track-panel input,.track-panel button{width:100%}.stats-grid{grid-template-columns:1fr}}
 /* PRODUCT IMAGE FIX */
 .product-img {
-    overflow: visible !important;
+   overflow: hidden !important;
 }
 
 .product-img img {
