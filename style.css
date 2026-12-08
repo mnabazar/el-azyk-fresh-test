@@ -179,3 +179,45 @@ body{background:radial-gradient(ellipse at 12% 0%,#eaf7ed 0,transparent 34%),#f7
     padding: 0 !important;
     box-sizing: border-box !important;
 }
+
+/* EL AZYK - PRODUCT CARD FINAL FIX */
+
+.product-img {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    width: 100% !important;
+}
+
+.product-img img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    transform: none !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+}
+
+button.fav-btn {
+    position: absolute !important;
+    width: 34px !important;
+    height: 34px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    color: #e84c68 !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+}
+
+button.rate-star {
+    border: 0 !important;
+    background: transparent !important;
+    color: #d5ded9 !important;
+    font-size: 17px !important;
+    padding: 0 2px !important;
+}
