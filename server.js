@@ -195,7 +195,7 @@ async function updateOrderById(orderId, updater) {
   return all[index];
 }
 function cleanCourier(c) {
-  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false };
+  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false };
 }
 const loginAttempts = new Map();
 app.post("/api/admin/login", (req, res) => {
@@ -336,7 +336,15 @@ app.post("/api/courier/login", async (req, res) => {
     res.json({ ok: true, courier: cleanCourier(courier) });
   } catch (e) { console.error("COURIER_LOGIN_FAILED:", e.message); res.status(500).json({ ok: false, error: "Киришда сервер хатоси." }); }
 });
-app.get("/api/courier/session", requireCourier, (req, res) => res.json({ ok: true, courier: { id: req.courierSession.courierId, name: req.courierSession.name } }));
+app.get("/api/courier/session", requireCourier, async (req, res) => {
+  try { const settings = await readSettings(); const c = (settings.couriers || []).find(x => x.id === req.courierSession.courierId); if (!c || c.active === false) return res.status(401).json({ ok:false, error:"Курьер фаол эмас." }); res.json({ ok:true, courier: cleanCourier(c) }); }
+  catch (e) { res.status(500).json({ ok:false, error:"Курьер ҳолатини ўқиб бўлмади." }); }
+});
+app.post("/api/courier/availability", requireCourier, async (req, res) => {
+  if (typeof req.body?.available !== "boolean") return res.status(400).json({ok:false,error:"Ҳолат нотўғри."});
+  try { const settings = await readSettings(); const couriers = Array.isArray(settings.couriers) ? settings.couriers : []; const c = couriers.find(x => x.id === req.courierSession.courierId); if (!c || c.active === false) return res.status(404).json({ok:false,error:"Курьер топилмади."}); c.available = req.body.available; await writeSettings({...settings,couriers}); res.json({ok:true,courier:cleanCourier(c)}); }
+  catch(e) { console.error("COURIER_AVAILABILITY_FAILED:",e.message); res.status(500).json({ok:false,error:"Ҳолат сақланмади."}); }
+});
 app.post("/api/courier/logout", (_req, res) => {
   res.setHeader("Set-Cookie", `${COURIER_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
   res.json({ ok: true });
@@ -370,8 +378,8 @@ app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
   if (!orderId || !courierId) return res.status(400).json({ ok: false, error: "Буюртма ва курьерни танланг." });
   try {
     const settings = await readSettings();
-    const courier = (settings.couriers || []).find(c => c.id === courierId && c.active !== false);
-    if (!courier) return res.status(404).json({ ok: false, error: "Фаол курьер топилмади." });
+    const courier = (settings.couriers || []).find(c => c.id === courierId && c.active !== false && c.available !== false);
+    if (!courier) return res.status(409).json({ ok: false, error: "Бу курьер банд ёки фаол эмас. Бўш курьерни танланг." });
     const updated = await updateOrderById(orderId, order => ({ ...order, courierId: courier.id, courierName: courier.name, assignedAt: new Date().toISOString(), status: "Курьерда" }));
     if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
     res.json({ ok: true, orderId, courier: cleanCourier(courier), status: updated.status });
@@ -434,7 +442,7 @@ app.post("/api/order", async (req, res) => {
   let autoCourier = null;
   try {
     const settings = await readSettings();
-    const activeCouriers = Array.isArray(settings.couriers) ? settings.couriers.filter(c => c.active !== false) : [];
+    const activeCouriers = Array.isArray(settings.couriers) ? settings.couriers.filter(c => c.active !== false && c.available !== false) : [];
     autoCourier = activeCouriers.find(c => c.id === settings.primaryCourierId) || activeCouriers[0] || null;
   } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
   const order = { ...b, id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
