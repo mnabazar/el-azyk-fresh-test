@@ -221,3 +221,8 @@ button.rate-star {
     font-size: 17px !important;
     padding: 0 2px !important;
 }
+/* Reyting yulduzchalarini tuzatish */
+.rating-row .rate-star.on {
+    color: #e6a323 !important;
+    opacity: 1 !important;
+}
