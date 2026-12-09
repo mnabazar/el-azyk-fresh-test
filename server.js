@@ -17,6 +17,7 @@ const PRODUCTS_FILE = path.join(DATA_DIR, "products.json");
 const SETTINGS_FILE = path.join(DATA_DIR, "settings.json");
 const UPLOAD_DIR = path.join(__dirname, "uploads");
 const SESSION_COOKIE = "el_azyk_admin";
+const COURIER_COOKIE = "el_azyk_courier";
 const SESSION_TTL = 8 * 60 * 60 * 1000;
 const BUCKET = "product-images";
 
@@ -139,6 +140,19 @@ function validSession(token) {
   try { return JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8")).exp > Date.now(); }
   catch { return false; }
 }
+function makeRoleSession(role, extra = {}) {
+  const payload = Buffer.from(JSON.stringify({ role, ...extra, exp: Date.now() + SESSION_TTL, nonce: crypto.randomBytes(12).toString("hex") })).toString("base64url");
+  return `${payload}.${sign(payload)}`;
+}
+function readRoleSession(token, role) {
+  if (!token || !SESSION_SECRET) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2 || !safeEqual(sign(parts[0]), parts[1])) return null;
+  try {
+    const data = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+    return data.role === role && data.exp > Date.now() ? data : null;
+  } catch { return null; }
+}
 function getCookie(req, name) {
   for (const part of (req.headers.cookie || "").split(";")) {
     const [key, ...value] = part.trim().split("=");
@@ -149,6 +163,39 @@ function getCookie(req, name) {
 function requireAdmin(req, res, next) {
   if (validSession(getCookie(req, SESSION_COOKIE))) return next();
   return res.status(401).json({ ok: false, error: "Администратор сифатида кириш керак." });
+}
+function requireCourier(req, res, next) {
+  const session = readRoleSession(getCookie(req, COURIER_COOKIE), "courier");
+  if (!session?.courierId) return res.status(401).json({ ok: false, error: "Курьер сифатида қайта киринг." });
+  req.courierSession = session;
+  next();
+}
+function publicSettings(settings) {
+  const { couriers, ...safe } = settings || {};
+  return safe;
+}
+async function updateOrderById(orderId, updater) {
+  if (supabase) {
+    const { data, error } = await supabase.from("orders").select("data").eq("id", String(orderId)).maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const updated = updater(data.data || {});
+    if (!updated) return null;
+    const { error: updateError } = await supabase.from("orders").update({ data: updated }).eq("id", String(orderId));
+    if (updateError) throw updateError;
+    return updated;
+  }
+  const all = localOrders();
+  const index = all.findIndex(order => String(order.id) === String(orderId));
+  if (index < 0) return null;
+  const updated = updater(all[index]);
+  if (!updated) return null;
+  all[index] = updated;
+  writeLocal(ORDERS_FILE, all);
+  return all[index];
+}
+function cleanCourier(c) {
+  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false };
 }
 const loginAttempts = new Map();
 app.post("/api/admin/login", (req, res) => {
@@ -195,7 +242,7 @@ app.get("/api/products", async (_req, res) => {
   catch (e) { console.error("PRODUCTS_READ_FAILED:", e.message); res.status(500).json({ ok: false, error: "Маҳсулотларни ўқиб бўлмади." }); }
 });
 app.get("/api/settings", async (_req, res) => {
-  try { res.json({ ok: true, settings: await readSettings() }); }
+  try { res.json({ ok: true, settings: publicSettings(await readSettings()) }); }
   catch (e) { console.error("SETTINGS_READ_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламаларни ўқиб бўлмади." }); }
 });
 app.post("/api/settings", requireAdmin, async (req, res) => {
@@ -214,7 +261,7 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const adEnabled = s.adEnabled !== false;
   if (adImage && !/^(https?:\/\/)/i.test(adImage)) return res.status(400).json({ ok: false, error: "Реклама расми URL манзили нотўғри." });
   if (adLink && !/^(https?:\/\/|#)/i.test(adLink)) return res.status(400).json({ ok: false, error: "Реклама ҳаволаси нотўғри." });
-  try { await writeSettings({ freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, adEnabled, adTitle, adText, adImage, adButton, adLink }); res.json({ ok: true }); }
+  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, adEnabled, adTitle, adText, adImage, adButton, adLink }); res.json({ ok: true }); }
   catch (e) { console.error("SETTINGS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламалар сақланмади." }); }
 });
 app.post("/api/products", requireAdmin, async (req, res) => {
@@ -224,6 +271,106 @@ app.post("/api/products", requireAdmin, async (req, res) => {
   try { await writeProducts(products); res.json({ ok: true, count: products.length }); }
   catch (e) { console.error("PRODUCTS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Маҳсулотларни сақлаб бўлмади." }); }
 });
+// Courier accounts are stored privately inside the server-side settings record.
+app.get("/api/admin/couriers", requireAdmin, async (_req, res) => {
+  try {
+    const settings = await readSettings();
+    res.json({ ok: true, couriers: (settings.couriers || []).map(cleanCourier) });
+  } catch (e) { console.error("COURIERS_READ_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьерлар рўйхатини ўқиб бўлмади." }); }
+});
+app.post("/api/admin/couriers", requireAdmin, async (req, res) => {
+  const name = String(req.body?.name || "").trim().slice(0, 100);
+  const phone = String(req.body?.phone || "").trim().slice(0, 40);
+  const password = String(req.body?.password || "");
+  if (!name || password.length < 8 || password.length > 200)
+    return res.status(400).json({ ok: false, error: "Курьер исми ва камида 8 белгили пароль керак." });
+  try {
+    const settings = await readSettings();
+    const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
+    const salt = crypto.randomBytes(16).toString("hex");
+    const passwordHash = crypto.scryptSync(password, salt, 64).toString("hex");
+    const courier = { id: crypto.randomUUID(), name, phone, active: true, salt, passwordHash, createdAt: new Date().toISOString() };
+    couriers.push(courier);
+    await writeSettings({ ...settings, couriers });
+    res.status(201).json({ ok: true, courier: cleanCourier(courier) });
+  } catch (e) { console.error("COURIER_CREATE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьерни сақлаб бўлмади." }); }
+});
+app.patch("/api/admin/couriers/:id", requireAdmin, async (req, res) => {
+  try {
+    const settings = await readSettings();
+    const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
+    const courier = couriers.find(c => c.id === req.params.id);
+    if (!courier) return res.status(404).json({ ok: false, error: "Курьер топилмади." });
+    if (typeof req.body?.active === "boolean") courier.active = req.body.active;
+    if (req.body?.password) {
+      const password = String(req.body.password);
+      if (password.length < 8 || password.length > 200) return res.status(400).json({ ok: false, error: "Янги пароль камида 8 белгидан иборат бўлсин." });
+      courier.salt = crypto.randomBytes(16).toString("hex");
+      courier.passwordHash = crypto.scryptSync(password, courier.salt, 64).toString("hex");
+    }
+    await writeSettings({ ...settings, couriers });
+    res.json({ ok: true, courier: cleanCourier(courier) });
+  } catch (e) { console.error("COURIER_UPDATE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьер маълумоти сақланмади." }); }
+});
+app.post("/api/courier/login", async (req, res) => {
+  const login = String(req.body?.login || "").trim();
+  const password = String(req.body?.password || "");
+  if (!login || !password) return res.status(400).json({ ok: false, error: "Телефон ва парольни киритинг." });
+  try {
+    const settings = await readSettings();
+    const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
+    const courier = couriers.find(c => c.active !== false && (c.phone === login || c.id === login));
+    if (!courier) return res.status(401).json({ ok: false, error: "Кириш маълумотлари нотўғри." });
+    const hash = crypto.scryptSync(password, courier.salt, 64).toString("hex");
+    if (!safeEqual(hash, courier.passwordHash)) return res.status(401).json({ ok: false, error: "Кириш маълумотлари нотўғри." });
+    const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+    const token = makeRoleSession("courier", { courierId: courier.id, name: courier.name });
+    res.setHeader("Set-Cookie", `${COURIER_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL / 1000}${secure}`);
+    res.json({ ok: true, courier: cleanCourier(courier) });
+  } catch (e) { console.error("COURIER_LOGIN_FAILED:", e.message); res.status(500).json({ ok: false, error: "Киришда сервер хатоси." }); }
+});
+app.get("/api/courier/session", requireCourier, (req, res) => res.json({ ok: true, courier: { id: req.courierSession.courierId, name: req.courierSession.name } }));
+app.post("/api/courier/logout", (_req, res) => {
+  res.setHeader("Set-Cookie", `${COURIER_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
+  res.json({ ok: true });
+});
+app.get("/api/courier/orders", requireCourier, async (req, res) => {
+  try {
+    const all = await readOrders();
+    const orders = all.filter(o => String(o.courierId || "") === req.courierSession.courierId)
+      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "" }));
+    res.json({ ok: true, orders });
+  } catch (e) { console.error("COURIER_ORDERS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Буюртмаларни олиб бўлмади." }); }
+});
+app.post("/api/courier/order-status", requireCourier, async (req, res) => {
+  const orderId = String(req.body?.orderId || "").trim();
+  const status = String(req.body?.status || "");
+  if (!orderId || !["Курьерда", "Етказилди"].includes(status))
+    return res.status(400).json({ ok: false, error: "Буюртма ҳолати нотўғри." });
+  try {
+    const updated = await updateOrderById(orderId, order => {
+      if (String(order.courierId || "") !== req.courierSession.courierId) return null;
+      if (status === "Етказилди" && order.status !== "Курьерда") return null;
+      return { ...order, status, courierUpdatedAt: new Date().toISOString() };
+    });
+    if (!updated) return res.status(404).json({ ok: false, error: "Бу буюртма сизга бириктирилмаган ёки ҳолатни ўзгартириш мумкин эмас." });
+    res.json({ ok: true, status: updated.status });
+  } catch (e) { console.error("COURIER_STATUS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
+});
+app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
+  const orderId = String(req.body?.orderId || "").trim();
+  const courierId = String(req.body?.courierId || "").trim();
+  if (!orderId || !courierId) return res.status(400).json({ ok: false, error: "Буюртма ва курьерни танланг." });
+  try {
+    const settings = await readSettings();
+    const courier = (settings.couriers || []).find(c => c.id === courierId && c.active !== false);
+    if (!courier) return res.status(404).json({ ok: false, error: "Фаол курьер топилмади." });
+    const updated = await updateOrderById(orderId, order => ({ ...order, courierId: courier.id, courierName: courier.name, assignedAt: new Date().toISOString(), status: "Курьерда" }));
+    if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
+    res.json({ ok: true, orderId, courier: cleanCourier(courier), status: updated.status });
+  } catch (e) { console.error("COURIER_ASSIGN_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьер бириктирилмади." }); }
+});
+
 app.get("/api/orders", requireAdmin, async (_req, res) => {
   try { res.json({ ok: true, orders: await readOrders() }); }
   catch (e) { console.error("ORDERS_READ_FAILED:", e.message); res.status(500).json({ ok: false, error: "Буюртмаларни ўқиб бўлмади." }); }
@@ -265,18 +412,8 @@ app.post("/api/order-status", requireAdmin, async (req, res) => {
   const allowed = ["Қабул қилинди", "Тайёрланмоқда", "Курьерда", "Етказилди"];
   if (!orderId || !allowed.includes(status)) return res.status(400).json({ ok: false, error: "Ҳолат нотўғри." });
   try {
-    if (supabase) {
-      const { data, error } = await supabase.from("orders").select("data").eq("id", String(orderId)).maybeSingle();
-      if (error) throw error;
-      if (!data) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
-      const updated = { ...data.data, status };
-      const { error: updateError } = await supabase.from("orders").update({ data: updated }).eq("id", String(orderId));
-      if (updateError) throw updateError;
-    } else {
-      const all = localOrders(); const i = all.findIndex(o => String(o.id) === String(orderId));
-      if (i < 0) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
-      all[i].status = status; writeLocal(ORDERS_FILE, all);
-    }
+    const updated = await updateOrderById(orderId, order => ({ ...order, status }));
+    if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
     return res.json({ ok: true, status });
   } catch (e) { console.error("ORDER_STATUS_SAVE_FAILED:", e.message); return res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
 });

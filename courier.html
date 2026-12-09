@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#147a45"><title>ЭЛ АЗЫК — Курьер кабинети</title>
+<link rel="stylesheet" href="/courier.css">
+</head>
+<body>
+<header><a href="/" class="brand">🥬 ЭЛ АЗЫК <small>КУРЬЕР КАБИНЕТИ</small></a><div id="courierIdentity"></div><button id="logoutBtn" hidden>Чиқиш</button></header>
+<main>
+<section id="loginPanel" class="panel login">
+<h1>Курьер сифатида кириш</h1><p>Телефон рақамингиз ва администратор берган паролни киритинг.</p>
+<form id="loginForm"><label>Телефон рақами<input name="login" type="tel" required autocomplete="username" placeholder="+996 ..."></label><label>Пароль<input name="password" type="password" required autocomplete="current-password"></label><button type="submit">Кириш</button></form><p id="loginError" class="error" role="alert"></p>
+</section>
+<section id="ordersPanel" hidden>
+<div class="heading"><div><h1>Менинг буюртмаларим</h1><p>Фақат сизга бириктирилган буюртмалар кўринади.</p></div><button id="refreshBtn" class="secondary">Янгилаш</button></div>
+<div id="ordersList" class="orders"></div>
+</section>
+</main>
+<script src="/courier.js"></script>
+</body></html>

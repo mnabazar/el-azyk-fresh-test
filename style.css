@@ -301,3 +301,6 @@ button.rate-star {
   .ad-banner-copy p{font-size:11px}
   .ad-banner-copy .primary-btn{padding:10px 11px;font-size:11px}
 }
+
+/* Courier assignment controls */
+.courier-assign-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.courier-assign-row select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:150px}.courier-assign-row small{width:100%;color:var(--muted)}
