@@ -37,7 +37,7 @@
   </div>
 
   <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
-  <section class="promo-strip" id="promotions"><div><span class="eyebrow">ЭЛ АЗЫК · FRESH</span><h2>Акциялар ва янги таклифлар</h2><p>Чегирмали маҳсулотларни шу ердан топинг.</p></div><span class="promo-emoji">🥬 🍎 🥛</span></section>
+  <section class="ad-banner" id="adBanner" aria-label="Реклама баннери"></section>
   <section class="catalog-section" id="favoritesSection"><div class="section-head"><div><span class="eyebrow">СИЗ УЧУН</span><h2>Севимли маҳсулотлар <span class="heart-title">♥</span></h2></div><button class="category" id="showAllProducts">Барча маҳсулотлар</button></div><div id="favorites" class="products"><p class="empty">Ҳозирча севимли маҳсулот йўқ.</p></div></section>
   <section class="catalog-section" id="catalog">
     <div class="section-head"><div><span class="eyebrow" data-i18n="catalogLabel">БИЗДИН ТОВАРЛАР</span><h2 data-i18n="catalog">Каталог</h2></div>
@@ -105,6 +105,15 @@
       <label><span>Бир вақтда нечта товар кўринсин?</span><select id="newArrivalCount"><option value="3">3 та</option><option value="5">5 та</option><option value="10">10 та</option></select></label>
       <label><span>Алмашиш вақти</span><select id="newArrivalInterval"><option value="3">3 секунд</option><option value="5">5 секунд</option><option value="10">10 секунд</option><option value="15">15 секунд</option></select></label>
       <label><span>Баннер ўлчами</span><select id="newArrivalSize"><option value="large">Катта</option><option value="normal">Оддий</option></select></label>
+      <div class="banner-settings-title">Алоҳида реклама баннери</div>
+      <label class="ad-toggle"><input id="adEnabled" type="checkbox" checked> Реклама баннерини кўрсатиш</label>
+      <label><span>Реклама сарлавҳаси</span><input id="adTitle" maxlength="120" placeholder="Масалан: Ҳафталик чегирмалар"></label>
+      <label><span>Қисқа матн</span><textarea id="adText" rows="2" maxlength="300" placeholder="Акция ҳақида маълумот"></textarea></label>
+      <label><span>Реклама расмини компьютердан танланг (PNG/JPG/WEBP)</span><input id="adImageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <div id="adImagePreview" class="fine-print">Реклама расми танланмаган</div>
+      <label><span>Ёки расм URL манзили</span><input id="adImage" placeholder="https://..."></label>
+      <label><span>Тугма матни</span><input id="adButton" maxlength="50" placeholder="Ҳозир харид қилиш"></label>
+      <label><span>Тугма ҳаволаси (масалан #catalog)</span><input id="adLink" maxlength="500" placeholder="#catalog"></label>
       <button id="saveSettings" class="primary-btn full" data-i18n="saveSettings">Жөндөөнү сактоо</button>
       <p class="fine-print" data-i18n="settingsNote">Баштапкы чектер мисал катары коюлган. Өзүңүздүн бааңызды киргизиңиз.</p>
     </div>

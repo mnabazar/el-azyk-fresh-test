@@ -206,7 +206,15 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const size = s.newArrivalSize === "normal" ? "normal" : "large";
   if (![1,2,3].includes(days) || ![3,5,10].includes(count) || ![3,5,10,15].includes(interval))
     return res.status(400).json({ ok: false, error: "Баннер созламалари нотўғри." });
-  try { await writeSettings({ freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size }); res.json({ ok: true }); }
+  const adTitle = String(s.adTitle ?? "Акциялар ва янги таклифлар").slice(0,120);
+  const adText = String(s.adText ?? "Чегирмали маҳсулотларни шу ердан топинг.").slice(0,300);
+  const adImage = String(s.adImage ?? "").slice(0,2000);
+  const adButton = String(s.adButton ?? "Ҳозир харид қилиш").slice(0,50);
+  const adLink = String(s.adLink ?? "#catalog").slice(0,500);
+  const adEnabled = s.adEnabled !== false;
+  if (adImage && !/^(https?:\/\/)/i.test(adImage)) return res.status(400).json({ ok: false, error: "Реклама расми URL манзили нотўғри." });
+  if (adLink && !/^(https?:\/\/|#)/i.test(adLink)) return res.status(400).json({ ok: false, error: "Реклама ҳаволаси нотўғри." });
+  try { await writeSettings({ freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, adEnabled, adTitle, adText, adImage, adButton, adLink }); res.json({ ok: true }); }
   catch (e) { console.error("SETTINGS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламалар сақланмади." }); }
 });
 app.post("/api/products", requireAdmin, async (req, res) => {
