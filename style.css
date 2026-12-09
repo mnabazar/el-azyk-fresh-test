@@ -371,3 +371,22 @@ footer{margin-top:35px}
 .courier-assign-row button{white-space:normal}
 .courier-assign-row small{grid-column:1/-1;color:#16813a;font-size:12px}
 @media(max-width:520px){.courier-assign-row{grid-template-columns:1fr}.courier-assign-row button{width:100%}}
+
+/* EL AZYK — polished mobile-first shopping experience */
+:root{--green:#079b3b;--dark:#07552b;--lime:#e9f8ed;--line:#dceee2;--bg:#fbfefc}
+body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
+.topbar{box-shadow:0 5px 22px #164b2710;backdrop-filter:blur(12px)}
+.brand-mark{border-radius:50%;box-shadow:0 7px 18px #079b3b2b}
+.hero{background:linear-gradient(110deg,#00652b 0%,#0b9c3c 55%,#d9f7e6 100%);color:#fff;box-shadow:0 14px 32px #0b7d3b20}
+.hero h1,.hero p{color:#fff}.hero .eyebrow{color:#d8ff75}.hero .primary-btn{background:#ffdf00;color:#152b13;border-radius:30px}
+.benefits>div{border-radius:20px;box-shadow:0 6px 18px #174e2910;border-color:#e3f0e7}
+.category{display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px #174e2908}.category-icon{font-size:20px;line-height:1}
+.product{border-radius:22px;box-shadow:0 7px 20px #164b270b;border-color:#e3efe6}.product:hover{box-shadow:0 14px 28px #164b2718}
+.product-img{background:linear-gradient(145deg,#f6fbf7,#fff);border-radius:17px}.add-btn{background:linear-gradient(100deg,#10bd42,#078d32);color:white;border-radius:30px;box-shadow:0 5px 12px #079b3b20}
+.price{color:#078b34}.modal,.drawer{border-radius:24px 24px 0 0}.primary-btn{border-radius:14px}
+.location-tools{display:grid;gap:7px;margin:6px 0 14px}.location-btn{border:1px solid #bfe4ca;background:#effaf2;color:#087532;border-radius:12px;padding:12px;font-weight:800;text-align:left}.location-btn:disabled{opacity:.6}.location-status{font-size:11px;color:#6c8174;line-height:1.45}
+.cart-suggestions{margin:14px 0 18px}.cart-suggestions h3{font-size:14px;color:var(--dark);margin:0 0 10px}.suggestion-list{display:grid;gap:8px}.suggestion-card{display:grid;grid-template-columns:48px 1fr 36px;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#fbfefc}.suggestion-card img{width:48px;height:48px;object-fit:contain;border-radius:10px;background:#fff}.suggestion-card>span{font-size:28px;text-align:center}.suggestion-card b,.suggestion-card small{display:block;font-size:12px}.suggestion-card small{color:var(--green);font-weight:800;margin-top:4px}.suggestion-card button{width:34px;height:34px;border:0;border-radius:50%;background:#0aa13c;color:white;font-size:22px}
+@media(max-width:580px){.hero{margin:12px 10px 0;border-radius:22px;min-height:240px}.benefits{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 10px}.benefits>div{display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-size:23px;padding:11px;border-radius:16px}.benefits b{font-size:10px}.benefits small{font-size:9px}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product{border-radius:18px}.product-img{height:132px!important}.product h3{font-size:13px}.add-btn{border-radius:30px}.drawer{width:100%;padding:18px 15px 24px}.modal{width:100%;max-height:92vh;padding:20px;border-radius:22px 22px 0 0}.location-btn{width:100%;font-size:13px}}
+
+.benefit-icon{font-size:28px;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#effaf2}
+.admin-tabs .tab{border-radius:12px 12px 0 0}.admin-tabs .tab.active{background:#f0faf3}

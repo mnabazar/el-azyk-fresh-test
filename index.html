@@ -31,9 +31,9 @@
 
 <main>
   <div class="benefits">
-    <div>🚚 <span><b data-i18n="deliveryBenefit">Ыңгайлуу жеткирүү</b><small data-i18n="deliverySub">Эшигиңизге чейин</small></span></div>
-    <div>🥬 <span><b data-i18n="quality">Сапаттуу товарлар</b><small data-i18n="qualitySub">Күн сайын тандалган</small></span></div>
-    <div>💚 <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
+    <div><span class="benefit-icon">🚚</span> <span><b data-i18n="deliveryBenefit">Ыңгайлуу жеткирүү</b><small data-i18n="deliverySub">Эшигиңизге чейин</small></span></div>
+    <div><span class="benefit-icon">🛡️</span> <span><b data-i18n="quality">Сапаттуу товарлар</b><small data-i18n="qualitySub">Күн сайын тандалган</small></span></div>
+    <div><span class="benefit-icon">⚡</span> <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
   </div>
 
   <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
@@ -55,6 +55,7 @@
   <aside class="drawer">
     <div class="drawer-head"><h2 data-i18n="yourCart">Сиздин себетиңиз</h2><button class="close" data-close="cartOverlay">×</button></div>
     <div id="cartItems"></div>
+    <section id="cartSuggestions" class="cart-suggestions" aria-label="Қўшимча маҳсулотлар"></section>
     <div class="cart-bottom">
       <div id="deliveryMessage" class="delivery-message"></div>
       <div class="total-line"><span data-i18n="total">Жалпы сумма</span><b id="cartTotal">0 сом</b></div>
@@ -69,7 +70,8 @@
     <form id="checkoutForm">
       <label><span data-i18n="fullName">Атыңыз</span><input required name="name" autocomplete="name"></label>
       <label><span data-i18n="phone">Телефон</span><input required name="phone" type="tel" placeholder="+996 ___ ___ ___" autocomplete="tel"></label>
-      <label><span data-i18n="address">Жеткирүү дареги</span><textarea required name="address" rows="2"></textarea></label>
+      <label><span data-i18n="address">Жеткирүү дареги</span><textarea required name="address" rows="2" placeholder="Көчө, үй, батир / Улица, дом, квартира"></textarea></label>
+      <div class="location-tools"><button type="button" id="getLocationBtn" class="location-btn">📍 Мениң жойлашувимни аниқлаш</button><span id="locationStatus" class="location-status">Манзилни автоматик аниқлаш учун рухсат беринг.</span><input type="hidden" name="locationLat"><input type="hidden" name="locationLng"><input type="hidden" name="locationAccuracy"></div>
       <label><span data-i18n="comment">Кошумча маалымат</span><textarea name="comment" rows="2"></textarea></label>
       <div class="total-line"><span data-i18n="total">Жалпы сумма</span><b id="checkoutTotal">0 сом</b></div>
       <button class="primary-btn full" type="submit" data-i18n="confirmOrder">Заказды ырастоо</button>
@@ -81,7 +83,7 @@
 <div class="overlay" id="adminOverlay">
   <section class="modal admin-modal">
     <div class="drawer-head"><h2 data-i18n="adminPanel">Администратор панели</h2><div style="display:flex;gap:8px;align-items:center"><button id="adminLogout" class="close" type="button" title="Чиқиш" style="width:auto;padding:0 12px;font-size:13px;border-radius:10px">Чиқиш</button><button class="close" data-close="adminOverlay">×</button></div></div>
-    <div class="admin-tabs"><button class="tab active" data-tab="manage" data-i18n="productsTab">Товарлар</button><button class="tab" data-tab="settings" data-i18n="settingsTab">Жөндөөлөр</button><button class="tab" data-tab="orders" data-i18n="ordersTab">Заказдар</button><button class="tab" data-tab="couriers">Курьерлар</button><button class="tab" data-tab="stats">Статистика</button></div>
+    <div class="admin-tabs"><button class="tab active" data-tab="manage" data-i18n="productsTab">📦 Товарлар</button><button class="tab" data-tab="settings" data-i18n="settingsTab">⚙️ Жөндөөлөр</button><button class="tab" data-tab="orders" data-i18n="ordersTab">🧾 Заказдар</button><button class="tab" data-tab="couriers">🛵 Курьерлар</button><button class="tab" data-tab="stats">📊 Статистика</button></div>
     <div id="tab-manage" class="tab-content">
       <form id="productForm" class="admin-form">
         <input type="hidden" name="id">

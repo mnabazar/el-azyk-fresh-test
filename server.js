@@ -353,7 +353,7 @@ app.get("/api/courier/orders", requireCourier, async (req, res) => {
   try {
     const all = await readOrders();
     const orders = all.filter(o => String(o.courierId || "") === req.courierSession.courierId)
-      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "" }));
+      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, locationLat: o.locationLat ?? null, locationLng: o.locationLng ?? null, locationAccuracy: o.locationAccuracy ?? null, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "" }));
     res.json({ ok: true, orders });
   } catch (e) { console.error("COURIER_ORDERS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Буюртмаларни олиб бўлмади." }); }
 });
