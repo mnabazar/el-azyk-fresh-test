@@ -36,6 +36,7 @@
     <div>💚 <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
   </div>
 
+  <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
   <section class="promo-strip" id="promotions"><div><span class="eyebrow">ЭЛ АЗЫК · FRESH</span><h2>Акциялар ва янги таклифлар</h2><p>Чегирмали маҳсулотларни шу ердан топинг.</p></div><span class="promo-emoji">🥬 🍎 🥛</span></section>
   <section class="catalog-section" id="favoritesSection"><div class="section-head"><div><span class="eyebrow">СИЗ УЧУН</span><h2>Севимли маҳсулотлар <span class="heart-title">♥</span></h2></div><button class="category" id="showAllProducts">Барча маҳсулотлар</button></div><div id="favorites" class="products"><p class="empty">Ҳозирча севимли маҳсулот йўқ.</p></div></section>
   <section class="catalog-section" id="catalog">
@@ -91,6 +92,7 @@
         <label><span>Товар расмини компьютердан танланг</span><input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div id="imagePreview" class="fine-print" style="margin:6px 0 12px">Расм танланмаган</div>
         <label><span data-i18n="image">Сүрөт URL (кааласаңыз)</span><input name="image" placeholder="https://..."></label>
+        <label class="variants-field"><span data-i18n="variantsLabel">Товар турлари (ҳар қаторда: ном | расм URL | нарх)</span><textarea name="variants" rows="4" placeholder="Қизил конфет | https://rasm1.jpg | 100&#10;Яшил конфет | https://rasm2.jpg | 100"></textarea><small>Ҳар бир турни янги қатордан киритинг. Нарх бўш қолса, асосий товар нархи ишлатилади.</small></label>
         <button class="primary-btn full" type="submit" data-i18n="saveProduct">Товарды сактоо</button>
       </form>
       <div id="adminProductList" class="admin-list"></div>
@@ -104,6 +106,7 @@
     <div id="tab-orders" class="tab-content hidden"><div id="ordersList"></div></div><div id="tab-stats" class="tab-content hidden"><div id="salesStats" class="stats-grid"></div></div>
   </section>
 </div>
+<div class="overlay" id="variantOverlay"><section class="modal variant-modal"><div class="drawer-head"><h2 id="variantTitle">Товар турини танланг</h2><button class="close" data-close="variantOverlay">×</button></div><div id="variantOptions" class="variant-options"></div></section></div>
 <div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>
