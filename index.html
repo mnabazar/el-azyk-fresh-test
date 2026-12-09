@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar" id="top">
+<header class="topbar">
   <a class="brand" href="#"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
   <div class="header-actions">
     <select id="language" aria-label="Language">
@@ -51,14 +51,6 @@
 
 <footer><div class="brand footer-brand"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><small>© 2026 ЭЛ АЗЫК</small></footer>
 
-<nav class="mobile-bottom-nav" aria-label="Асосий меню">
-  <a class="bottom-nav-item active" href="#top" aria-label="Бош саҳифа"><span>⌂</span><small>Бош саҳифа</small></a>
-  <a class="bottom-nav-item" href="#catalog" aria-label="Каталог"><span>▦</span><small>Каталог</small></a>
-  <button class="bottom-nav-item" id="mobileCartOpen" type="button" aria-label="Сават"><span>🛒<i id="mobileCartCount">0</i></span><small>Сават</small></button>
-  <a class="bottom-nav-item" href="#trackForm" aria-label="Буюртма"><span>▤</span><small>Буюртма</small></a>
-  <button class="bottom-nav-item" id="mobileAdminOpen" type="button" aria-label="Профиль"><span>⚙</span><small>Профиль</small></button>
-</nav>
-
 <div class="overlay" id="cartOverlay">
   <aside class="drawer">
     <div class="drawer-head"><h2 data-i18n="yourCart">Сиздин себетиңиз</h2><button class="close" data-close="cartOverlay">×</button></div>
@@ -89,7 +81,7 @@
 <div class="overlay" id="adminOverlay">
   <section class="modal admin-modal">
     <div class="drawer-head"><h2 data-i18n="adminPanel">Администратор панели</h2><div style="display:flex;gap:8px;align-items:center"><button id="adminLogout" class="close" type="button" title="Чиқиш" style="width:auto;padding:0 12px;font-size:13px;border-radius:10px">Чиқиш</button><button class="close" data-close="adminOverlay">×</button></div></div>
-    <div class="admin-tabs"><button class="tab active" data-tab="manage" data-i18n="productsTab">Товарлар</button><button class="tab" data-tab="settings" data-i18n="settingsTab">Жөндөөлөр</button><button class="tab" data-tab="orders" data-i18n="ordersTab">Заказдар</button><button class="tab" data-tab="couriers">Курьерлар</button><button class="tab" data-tab="stats">Статистика</button></div>
+    <div class="admin-tabs"><button class="tab active" data-tab="manage" data-i18n="productsTab">Товарлар</button><button class="tab" data-tab="settings" data-i18n="settingsTab">Жөндөөлөр</button><button class="tab" data-tab="orders" data-i18n="ordersTab">Заказдар</button><button class="tab" data-tab="stats">Статистика</button></div>
     <div id="tab-manage" class="tab-content">
       <form id="productForm" class="admin-form">
         <input type="hidden" name="id">
@@ -125,18 +117,7 @@
       <button id="saveSettings" class="primary-btn full" data-i18n="saveSettings">Жөндөөнү сактоо</button>
       <p class="fine-print" data-i18n="settingsNote">Баштапкы чектер мисал катары коюлган. Өзүңүздүн бааңызды киргизиңиз.</p>
     </div>
-    <div id="tab-orders" class="tab-content hidden"><div id="ordersList"></div></div>
-    <div id="tab-couriers" class="tab-content hidden">
-      <form id="courierForm" class="admin-form">
-        <label><span>Курьер исми</span><input name="name" required maxlength="100" placeholder="Масалан: Азамат"></label>
-        <label><span>Телефон рақами (логин)</span><input name="phone" required maxlength="40" placeholder="+996 ..."></label>
-        <label><span>Пароль (камида 8 белги)</span><input name="password" type="password" required minlength="8" maxlength="200"></label>
-        <button class="primary-btn full" type="submit">Курьер қўшиш</button>
-      </form>
-      <div id="courierList" class="admin-list"></div>
-      <p class="fine-print">Курьер кириши: <b>/courier</b>. Парольни курьерга алоҳида беринг.</p>
-    </div>
-    <div id="tab-stats" class="tab-content hidden"><div id="salesStats" class="stats-grid"></div></div>
+    <div id="tab-orders" class="tab-content hidden"><div id="ordersList"></div></div><div id="tab-stats" class="tab-content hidden"><div id="salesStats" class="stats-grid"></div></div>
   </section>
 </div>
 <div class="overlay" id="variantOverlay"><section class="modal variant-modal"><div class="drawer-head"><h2 id="variantTitle">Товар турини танланг</h2><button class="close" data-close="variantOverlay">×</button></div><div id="variantOptions" class="variant-options"></div></section></div>

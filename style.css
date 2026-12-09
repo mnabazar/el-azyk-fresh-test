@@ -331,3 +331,36 @@ footer{margin-top:35px}
  .ad-banner{margin:14px 10px;border-radius:18px}.track-panel{margin:16px 10px 28px;padding:18px;border-radius:18px}.track-panel h2{font-size:20px}.track-panel p{font-size:12px}.track-panel form{display:grid;gap:8px}.track-panel input,.track-panel button{width:100%;min-width:0}footer{padding:25px 15px 22px;gap:10px}
  .mobile-bottom-nav{position:fixed;z-index:8;left:0;right:0;bottom:0;height:68px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);background:#ffffffed;border-top:1px solid #e3eee6;box-shadow:0 -5px 22px #0b482012;backdrop-filter:blur(14px)}.bottom-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#789082;text-decoration:none;font:inherit;min-width:0}.bottom-nav-item>span{position:relative;font-size:23px;line-height:25px;font-weight:800}.bottom-nav-item small{font-size:9px;font-weight:800;white-space:nowrap}.bottom-nav-item.active,.bottom-nav-item:focus{color:#079b32}.bottom-nav-item i{position:absolute;right:-10px;top:-5px;background:#ed2735;color:#fff;border-radius:12px;min-width:16px;height:16px;font-style:normal;font-size:9px;display:grid;place-items:center;padding:0 3px}
 }
+
+
+/* EL AZYK — full-frame campaign banner and mobile shopping polish */
+.ad-banner{width:100%;max-width:1320px;padding:0 16px;margin:20px auto 30px}
+.ad-banner-full-link{display:block;width:100%;overflow:hidden;border-radius:26px;background:#eaf6ed;box-shadow:0 12px 30px #123b2014;line-height:0}
+.ad-banner-full-image{display:block;width:100%;height:auto;aspect-ratio:3.15/1;object-fit:cover;object-position:center}
+.ad-banner-content{border-radius:26px}
+@media(max-width:700px){
+ .ad-banner{padding:0 10px;margin:14px auto 22px}
+ .ad-banner-full-link{border-radius:18px}
+ .ad-banner-full-image{aspect-ratio:2.05/1;object-fit:cover}
+ .hero{margin-left:10px;margin-right:10px}
+ .benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:8px;margin:12px 10px 22px}
+ .benefits>div{min-width:0;flex:auto;padding:10px 9px;border-radius:16px;font-size:20px}
+ .benefits b{font-size:11px}.benefits small{font-size:9px}
+ .new-arrivals-section{margin-left:12px;margin-right:12px}
+ .catalog-section{padding-left:10px;padding-right:10px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .product{min-width:0;padding:8px;border-radius:17px}
+ .product-img{height:clamp(112px,34vw,150px)!important;min-height:0!important}
+ .product h3{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+ .price{font-size:17px}.add-btn{min-height:40px;font-size:12px;padding:9px 6px}
+ .categories{display:flex;overflow-x:auto;flex-wrap:nowrap;margin-right:-10px;padding-right:10px}
+ .categories .category{flex:0 0 auto;white-space:nowrap}
+}
+@media(max-width:380px){
+ .brand{font-size:15px}.brand-mark{width:38px;height:38px}
+ .header-actions select{max-width:88px;font-size:10px}
+ .icon-btn,.admin-link{padding:8px;font-size:12px}
+ .hero-copy{max-width:78%}.hero h1{font-size:23px}
+ .product-img{height:112px!important}
+ .product h3{font-size:12px}.price{font-size:15px}
+}
