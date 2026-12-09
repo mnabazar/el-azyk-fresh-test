@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
+<header class="topbar" id="top">
   <a class="brand" href="#"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
   <div class="header-actions">
     <select id="language" aria-label="Language">
@@ -50,6 +50,14 @@
 </main>
 
 <footer><div class="brand footer-brand"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><small>© 2026 ЭЛ АЗЫК</small></footer>
+
+<nav class="mobile-bottom-nav" aria-label="Асосий меню">
+  <a class="bottom-nav-item active" href="#top" aria-label="Бош саҳифа"><span>⌂</span><small>Бош саҳифа</small></a>
+  <a class="bottom-nav-item" href="#catalog" aria-label="Каталог"><span>▦</span><small>Каталог</small></a>
+  <button class="bottom-nav-item" id="mobileCartOpen" type="button" aria-label="Сават"><span>🛒<i id="mobileCartCount">0</i></span><small>Сават</small></button>
+  <a class="bottom-nav-item" href="#trackForm" aria-label="Буюртма"><span>▤</span><small>Буюртма</small></a>
+  <button class="bottom-nav-item" id="mobileAdminOpen" type="button" aria-label="Профиль"><span>⚙</span><small>Профиль</small></button>
+</nav>
 
 <div class="overlay" id="cartOverlay">
   <aside class="drawer">
