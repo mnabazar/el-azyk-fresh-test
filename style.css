@@ -275,3 +275,29 @@ button.rate-star {
 .ad-banner-copy{flex:1;min-width:0}.ad-banner-copy h2{margin:9px 0;color:var(--dark);font-size:clamp(23px,3vw,34px)}.ad-banner-copy p{color:#647d6d;line-height:1.6;margin:0 0 18px}.ad-banner-image{width:min(36%,340px);height:175px;object-fit:contain;border-radius:16px}.banner-settings-title{grid-column:1/-1;margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;font-weight:800;color:var(--green)}.ad-toggle{display:flex!important;align-items:center;gap:10px}.ad-toggle input{width:auto!important;margin:0!important}
 @media(max-width:700px){.ad-banner{margin:18px 12px 28px;padding:0}.ad-banner-content{padding:22px;min-height:170px;gap:12px}.ad-banner-image{width:34%;height:120px}.ad-banner-copy h2{font-size:22px}.ad-banner-copy p{font-size:12px}}
 @media(max-width:440px){.ad-banner-content{align-items:flex-start}.ad-banner-image{width:30%;height:90px}.ad-banner-copy .primary-btn{padding:11px 13px;font-size:12px}}
+
+/* EL AZYK advertising banner — larger artwork, unchanged copy and CTA */
+.ad-banner-content{
+  min-height:270px;
+  padding:34px 42px;
+  gap:34px;
+}
+.ad-banner-image{
+  width: min(46%, 470px);
+  height: 225px;
+  flex: 0 0 min(46%, 470px);
+  object-fit: contain;
+  object-position: center;
+}
+.ad-banner-copy{flex:1 1 0;min-width:0}
+@media(max-width:700px){
+  .ad-banner-content{min-height:205px;padding:24px 22px;gap:16px}
+  .ad-banner-image{width:40%;height:150px;flex:0 0 40%}
+}
+@media(max-width:440px){
+  .ad-banner-content{align-items:center;padding:18px 16px;gap:10px}
+  .ad-banner-image{width:36%;height:118px;flex:0 0 36%}
+  .ad-banner-copy h2{font-size:20px}
+  .ad-banner-copy p{font-size:11px}
+  .ad-banner-copy .primary-btn{padding:10px 11px;font-size:11px}
+}
