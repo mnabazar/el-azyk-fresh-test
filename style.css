@@ -364,3 +364,10 @@ footer{margin-top:35px}
  .product-img{height:112px!important}
  .product h3{font-size:12px}.price{font-size:15px}
 }
+
+/* Courier assignment controls */
+.courier-assign-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #e2eee6}
+.courier-assign-row select{min-width:0;width:100%;padding:10px;border:1px solid #cfe5d5;border-radius:10px;background:#fff;color:#173b25}
+.courier-assign-row button{white-space:normal}
+.courier-assign-row small{grid-column:1/-1;color:#16813a;font-size:12px}
+@media(max-width:520px){.courier-assign-row{grid-template-columns:1fr}.courier-assign-row button{width:100%}}
