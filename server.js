@@ -34,7 +34,7 @@ function readJson(file, fallback) {
 }
 function localOrders() { return readJson(ORDERS_FILE, []); }
 function localProducts() { return readJson(PRODUCTS_FILE, []); }
-function localSettings() { return readJson(SETTINGS_FILE, { freeFrom: 3000, fee: 150 }); }
+function localSettings() { return readJson(SETTINGS_FILE, { freeFrom: 3000, fee: 150, newArrivalDays: 2, newArrivalCount: 3, newArrivalInterval: 5, newArrivalSize: "large" }); }
 function writeLocal(file, value) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const tmp = file + ".tmp";
@@ -57,7 +57,7 @@ async function readSettings() {
   if (!supabase) return localSettings();
   const { data, error } = await supabase.from("settings").select("data").eq("id", 1).maybeSingle();
   if (error) throw error;
-  return data?.data || { freeFrom: 3000, fee: 150 };
+  return data?.data || { freeFrom: 3000, fee: 150, newArrivalDays: 2, newArrivalCount: 3, newArrivalInterval: 5, newArrivalSize: "large" };
 }
 async function writeProducts(products) {
   if (!supabase) return writeLocal(PRODUCTS_FILE, products);
@@ -202,7 +202,11 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const s = req.body?.settings;
   if (!s || !Number.isFinite(Number(s.freeFrom)) || !Number.isFinite(Number(s.fee)) || Number(s.freeFrom) < 0 || Number(s.fee) < 0)
     return res.status(400).json({ ok: false, error: "Созламалар нотўғри." });
-  try { await writeSettings({ freeFrom: Number(s.freeFrom), fee: Number(s.fee) }); res.json({ ok: true }); }
+  const days = Number(s.newArrivalDays ?? 2), count = Number(s.newArrivalCount ?? 3), interval = Number(s.newArrivalInterval ?? 5);
+  const size = s.newArrivalSize === "normal" ? "normal" : "large";
+  if (![1,2,3].includes(days) || ![3,5,10].includes(count) || ![3,5,10,15].includes(interval))
+    return res.status(400).json({ ok: false, error: "Баннер созламалари нотўғри." });
+  try { await writeSettings({ freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size }); res.json({ ok: true }); }
   catch (e) { console.error("SETTINGS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламалар сақланмади." }); }
 });
 app.post("/api/products", requireAdmin, async (req, res) => {
