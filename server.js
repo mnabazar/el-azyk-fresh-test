@@ -171,7 +171,7 @@ function requireCourier(req, res, next) {
   next();
 }
 function publicSettings(settings) {
-  const { couriers, ...safe } = settings || {};
+  const { couriers, primaryCourierId, ...safe } = settings || {};
   return safe;
 }
 async function updateOrderById(orderId, updater) {
@@ -280,7 +280,7 @@ app.post("/api/products", requireAdmin, async (req, res) => {
 app.get("/api/admin/couriers", requireAdmin, async (_req, res) => {
   try {
     const settings = await readSettings();
-    res.json({ ok: true, couriers: (settings.couriers || []).map(cleanCourier) });
+    res.json({ ok: true, couriers: (settings.couriers || []).map(cleanCourier), primaryCourierId: settings.primaryCourierId || (settings.couriers || []).find(c => c.active !== false)?.id || null });
   } catch (e) { console.error("COURIERS_READ_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьерлар рўйхатини ўқиб бўлмади." }); }
 });
 app.post("/api/admin/couriers", requireAdmin, async (req, res) => {
@@ -307,6 +307,8 @@ app.patch("/api/admin/couriers/:id", requireAdmin, async (req, res) => {
     const courier = couriers.find(c => c.id === req.params.id);
     if (!courier) return res.status(404).json({ ok: false, error: "Курьер топилмади." });
     if (typeof req.body?.active === "boolean") courier.active = req.body.active;
+    if (req.body?.primary === true) settings.primaryCourierId = courier.id;
+    if (req.body?.primary === false && settings.primaryCourierId === courier.id) delete settings.primaryCourierId;
     if (req.body?.password) {
       const password = String(req.body.password);
       if (password.length < 8 || password.length > 200) return res.status(400).json({ ok: false, error: "Янги пароль камида 8 белгидан иборат бўлсин." });
@@ -314,7 +316,7 @@ app.patch("/api/admin/couriers/:id", requireAdmin, async (req, res) => {
       courier.passwordHash = crypto.scryptSync(password, courier.salt, 64).toString("hex");
     }
     await writeSettings({ ...settings, couriers });
-    res.json({ ok: true, courier: cleanCourier(courier) });
+    res.json({ ok: true, courier: cleanCourier(courier), primaryCourierId: settings.primaryCourierId || null });
   } catch (e) { console.error("COURIER_UPDATE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьер маълумоти сақланмади." }); }
 });
 app.post("/api/courier/login", async (req, res) => {
@@ -429,7 +431,13 @@ app.post("/api/order", async (req, res) => {
     return res.status(400).json({ ok: false, error: "Исм, телефон, манзил ва товарлар керак." });
   if (String(b.name).length > 120 || String(b.phone).length > 40 || String(b.address).length > 500 || String(b.comment || "").length > 1000 || b.items.length > 100)
     return res.status(400).json({ ok: false, error: "Буюртма маълумотлари меъёрдан ошди." });
-  const order = { ...b, id: `EA-${Date.now()}`, status: "Қабул қилинди", createdAt: new Date().toISOString() };
+  let autoCourier = null;
+  try {
+    const settings = await readSettings();
+    const activeCouriers = Array.isArray(settings.couriers) ? settings.couriers.filter(c => c.active !== false) : [];
+    autoCourier = activeCouriers.find(c => c.id === settings.primaryCourierId) || activeCouriers[0] || null;
+  } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
+  const order = { ...b, id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
   try { await saveOrder(order); }
   catch (e) { console.error("ORDER_SAVE_FAILED:", e); return res.status(500).json({ ok: false, error: "Буюртма сақланмади." }); }
   try {
