@@ -89,6 +89,7 @@
       <form id="productForm" class="admin-form">
         <input type="hidden" name="id">
         <label><span data-i18n="productName">Товардын аты</span><input required name="name"></label>
+        <label><span>Маҳсулот гуруҳи (ихтиёрий)</span><input name="groupName" placeholder="Масалан: Нан ёки Coca-Cola"></label>
         <label><span data-i18n="price">Баасы (сом)</span><input required name="price" type="number" min="0" step="1"></label>
         <label><span>Чегирма (%)</span><input name="discount" type="number" min="0" max="90" step="1" value="0"></label>
         <label><span data-i18n="category">Категория</span><select name="category"><option value="food">Азык-түлүк</option><option value="drinks">Суусундуктар</option><option value="dairy">Сүт азыктары</option><option value="household">Үй-тиричилик</option></select></label>
@@ -123,6 +124,7 @@
     <div id="tab-orders" class="tab-content hidden"><div id="ordersList"></div></div><div id="tab-couriers" class="tab-content hidden"><form id="courierForm" class="admin-form"><label><span>Курьер исми</span><input name="name" required maxlength="100" placeholder="Масалан: Азамат"></label><label><span>Телефон рақами (логин)</span><input name="phone" required maxlength="40" placeholder="+996 ..."></label><label><span>Пароль (камида 8 белги)</span><input name="password" type="password" required minlength="8" maxlength="200"></label><button class="primary-btn full" type="submit">Курьер қўшиш</button></form><div id="courierList" class="admin-list"></div><p class="fine-print">Курьер кириши: <b>/courier</b>. Парольни курьерга алоҳида беринг.</p></div><div id="tab-stats" class="tab-content hidden"><div id="salesStats" class="stats-grid"></div></div>
   </section>
 </div>
+<div class="overlay" id="groupOverlay"><section class="modal variant-modal"><div class="drawer-head"><h2 id="groupTitle">Маҳсулотлар</h2><button class="close" data-close="groupOverlay">×</button></div><div id="groupOptions" class="variant-options"></div></section></div>
 <div class="overlay" id="variantOverlay"><section class="modal variant-modal"><div class="drawer-head"><h2 id="variantTitle">Товар турини танланг</h2><button class="close" data-close="variantOverlay">×</button></div><div id="variantOptions" class="variant-options"></div></section></div>
 <nav class="mobile-bottom-nav" aria-label="Асосий меню">
   <button type="button" class="bottom-nav-item active" data-mobile-nav="home" aria-label="Бош саҳифа"><span>⌂</span><small data-i18n="navHome">Бош саҳифа</small></button>
