@@ -370,7 +370,18 @@ app.post("/api/courier/order-status", requireCourier, async (req, res) => {
       return { ...order, status, courierUpdatedAt: new Date().toISOString() };
     });
     if (!updated) return res.status(404).json({ ok: false, error: "Бу буюртма сизга бириктирилмаган ёки ҳолатни ўзгартириш мумкин эмас." });
-    res.json({ ok: true, status: updated.status });
+    // Курьернинг бошқа фаол буюртмаси қолмаган бўлса, уни яна бўш деб белгилаймиз.
+    const remaining = (await readOrders()).some(o => String(o.courierId || "") === req.courierSession.courierId && o.status !== "Етказилди");
+    if (!remaining) {
+      const settings = await readSettings();
+      const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
+      const courier = couriers.find(c => c.id === req.courierSession.courierId);
+      if (courier && courier.active !== false) {
+        courier.available = true;
+        await writeSettings({ ...settings, couriers });
+      }
+    }
+    res.json({ ok: true, status: updated.status, available: !remaining });
   } catch (e) { console.error("COURIER_STATUS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
 });
 app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
@@ -383,7 +394,14 @@ app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
     if (!courier) return res.status(409).json({ ok: false, error: "Бу курьер банд ёки фаол эмас. Бўш курьерни танланг." });
     const updated = await updateOrderById(orderId, order => ({ ...order, courierId: courier.id, courierName: courier.name, assignedAt: new Date().toISOString(), status: "Курьерда" }));
     if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
-    res.json({ ok: true, orderId, courier: cleanCourier(courier), status: updated.status });
+    // Бир курьерга бир вақтда битта фаол буюртма: бириктирилгандан кейин банд қилинади.
+    const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
+    const assignedCourier = couriers.find(c => c.id === courier.id);
+    if (assignedCourier) {
+      assignedCourier.available = false;
+      await writeSettings({ ...settings, couriers });
+    }
+    res.json({ ok: true, orderId, courier: cleanCourier(assignedCourier || courier), status: updated.status });
   } catch (e) { console.error("COURIER_ASSIGN_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьер бириктирилмади." }); }
 });
 
@@ -438,6 +456,10 @@ app.post("/api/order", async (req, res) => {
   const b = req.body || {};
   if (!b.name || !b.phone || !b.address || !Array.isArray(b.items) || !b.items.length)
     return res.status(400).json({ ok: false, error: "Исм, телефон, манзил ва товарлар керак." });
+  // Онлайн тўлов провайдери ҳали уланмаган: сохта тўлов тасдиғини қабул қилмаймиз.
+  if (b.paymentMethod && b.paymentMethod !== "cash")
+    return res.status(400).json({ ok: false, error: "Онлайн тўлов ҳали уланмаган. Илтимос, нақд тўловни танланг." });
+  b.paymentMethod = "cash";
   if (String(b.name).length > 120 || String(b.phone).length > 40 || String(b.address).length > 500 || String(b.comment || "").length > 1000 || b.items.length > 100)
     return res.status(400).json({ ok: false, error: "Буюртма маълумотлари меъёрдан ошди." });
   let autoCourier = null;

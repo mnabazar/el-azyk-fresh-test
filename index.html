@@ -26,7 +26,7 @@
     <p data-i18n="heroText">Сүйүктүү товарларыңызды тандаңыз. Биз сизге жеткирип беребиз.</p>
     <a class="primary-btn" href="#catalog" data-i18n="shopNow">Азыр сатып алуу</a>
   </div>
-  <div class="hero-art" aria-hidden="true"><img class="hero-basket-image" src="/assets/hero-grocery-basket.webp" alt="Янги озиқ-овқатлар солинган сават"></div>
+  <div class="hero-art" aria-hidden="true"><img class="hero-basket-image" src="/grocery-basket.png" alt="Янги озиқ-овқатлар солинган сават"></div>
 </section>
 
 <main>
@@ -72,6 +72,7 @@
       <label><span data-i18n="phone">Телефон</span><input required name="phone" type="tel" placeholder="+996 ___ ___ ___" autocomplete="tel"></label>
       <label><span data-i18n="address">Жеткирүү дареги</span><textarea required name="address" rows="2" placeholder="Көчө, үй, батир / Улица, дом, квартира"></textarea></label>
       <div class="location-tools"><button type="button" id="getLocationBtn" class="location-btn">📍 Мениң жойлашувимни аниқлаш</button><span id="locationStatus" class="location-status">Манзилни автоматик аниқлаш учун рухсат беринг.</span><input type="hidden" name="locationLat"><input type="hidden" name="locationLng"><input type="hidden" name="locationAccuracy"></div>
+      <label><span>Тўлов усули / Способ оплаты / Төлөм ыкмасы / Payment method</span><select name="paymentMethod"><option value="cash" selected>Нақд пул / Наличные / Накталай / Cash</option><option value="online" disabled>Онлайн тўлов — банк улангандан кейин / Онлайн-оплата — после подключения банка</option></select></label>
       <label><span data-i18n="comment">Кошумча маалымат</span><textarea name="comment" rows="2"></textarea></label>
       <div class="total-line"><span data-i18n="total">Жалпы сумма</span><b id="checkoutTotal">0 сом</b></div>
       <button class="primary-btn full" type="submit" data-i18n="confirmOrder">Заказды ырастоо</button>
