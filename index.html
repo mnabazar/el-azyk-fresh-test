@@ -92,7 +92,7 @@
         <label><span>Маҳсулот гуруҳи (ихтиёрий)</span><input name="groupName" placeholder="Масалан: Нан ёки Coca-Cola"></label>
         <label><span data-i18n="price">Баасы (сом)</span><input required name="price" type="number" min="0" step="1"></label>
         <label><span>Чегирма (%)</span><input name="discount" type="number" min="0" max="90" step="1" value="0"></label>
-        <label><span data-i18n="category">Категория</span><select name="category"><option value="food">Азык-түлүк</option><option value="drinks">Суусундуктар</option><option value="dairy">Сүт азыктары</option><option value="household">Үй-тиричилик</option></select></label>
+        <label><span data-i18n="category">Категория</span><select name="category"><option value="food">Азык-түлүк</option><option value="drinks">Суусундуктар</option><option value="dairy">Сүт азыктары</option><option value="meat">Эт азыктары</option><option value="household">Үй-тиричилик</option></select></label>
         <label><span>Товар расмини компьютердан танланг</span><input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div id="imagePreview" class="fine-print" style="margin:6px 0 12px">Расм танланмаган</div>
         <label><span data-i18n="image">Сүрөт URL (кааласаңыз)</span><input name="image" placeholder="https://..."></label>
@@ -107,7 +107,7 @@
       <div class="banner-settings-title">Янги товарлар баннери</div>
       <label><span>Товарлар неча кун кўринсин?</span><select id="newArrivalDays"><option value="1">1 кун</option><option value="2">2 кун</option><option value="3">3 кун</option></select></label>
       <label><span>Бир вақтда нечта товар кўринсин?</span><select id="newArrivalCount"><option value="3">3 та</option><option value="5">5 та</option><option value="10">10 та</option></select></label>
-      <label><span>Алмашиш вақти</span><select id="newArrivalInterval"><option value="3">3 секунд</option><option value="5">5 секунд</option><option value="10">10 секунд</option><option value="15">15 секунд</option></select></label>
+      <label><span>Алмашиш вақти</span><select id="newArrivalInterval"><option value="180">3 минут</option><option value="300">5 минут</option><option value="600">10 минут</option></select></label>
       <label><span>Баннер ўлчами</span><select id="newArrivalSize"><option value="large">Катта</option><option value="normal">Оддий</option></select></label>
       <div class="banner-settings-title">Алоҳида реклама баннери</div>
       <label class="ad-toggle"><input id="adEnabled" type="checkbox" checked> Реклама баннерини кўрсатиш</label>
