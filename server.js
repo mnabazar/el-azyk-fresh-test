@@ -222,6 +222,7 @@ app.post("/api/admin/logout", (req, res) => {
 
 app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
 app.get("/index.html", (_req, res) => res.sendFile(path.join(__dirname, "index.html")));
+app.get("/grocery-basket.png", (_req, res) => res.sendFile(path.join(__dirname, "grocery-basket.png")));
 app.get("/style.css", (_req, res) => res.sendFile(path.join(__dirname, "style.css")));
 app.get("/app.js", (_req, res) => res.sendFile(path.join(__dirname, "app.js")));
 // Courier cabinet pages and browser assets

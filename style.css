@@ -424,3 +424,18 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 .variant-photo img{width:100%;height:100%;object-fit:contain;padding:5px}
 .variant-emoji{font-size:38px;line-height:1}
 @media(max-width:600px){.hero-art{flex:0 0 108px;width:108px;height:125px;right:4px;bottom:4px}.hero-basket-image{max-height:125px}.hero-copy{max-width:76%}}
+
+
+/* EL AZYK variant editor: independent image per product option */
+.variant-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px;color:var(--dark)}
+.variant-editor{display:grid;gap:12px}
+.variant-edit-row{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfefc}
+.variant-edit-fields{display:grid;grid-template-columns:1fr 130px;gap:10px}
+.variant-edit-row label{display:block;margin:7px 0;color:#53695c;font-size:11px;font-weight:700}
+.variant-edit-row input{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.variant-file-label{margin-top:10px!important}
+.variant-edit-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.variant-edit-preview{width:76px;height:64px;border:1px dashed #cbded0;border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:10px}
+.variant-edit-preview img{width:100%;height:100%;object-fit:contain;padding:3px}
+.basket-image-missing:after{content:"🧺";font-size:150px;filter:drop-shadow(0 15px 12px #003d1e44)}
+@media(max-width:580px){.variant-edit-fields{grid-template-columns:1fr 105px}.variant-edit-row{padding:10px}.basket-image-missing:after{font-size:80px}}
