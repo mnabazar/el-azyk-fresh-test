@@ -54,26 +54,46 @@ function addVariantRow(v={}){const box=$("#variantRows");if(!box)return;const ro
 function collectVariantRows(){return [...document.querySelectorAll("#variantRows .variant-row")].map((row,i)=>({id:String(i+1),name:row.querySelector(".variant-name").value.trim(),image:row.querySelector(".variant-image").value.trim(),price:Number(row.querySelector(".variant-price").value)||0})).filter(v=>v.name);}
 let newArrivalIndex=0, newArrivalTimer=null;
 function getFreshArrivals(){
- const days=Math.min(3,Math.max(1,Number(settings.newArrivalDays)||2));
- const cutoff=Date.now()-days*24*60*60*1000;
- return products.filter(p=>p.createdAt && Number.isFinite(new Date(p.createdAt).getTime()) && new Date(p.createdAt).getTime()>=cutoff)
-   .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+ const count=Math.max(2,Math.min(20,Number(settings.newArrivalCount)||3));
+ // Rotate through the newest catalog items; legacy products without createdAt are included too.
+ return [...products].filter(p=>p&&p.id!=null)
+   .sort((x,y)=>{
+     const tx=Date.parse(x.createdAt||x.updatedAt||"")||0;
+     const ty=Date.parse(y.createdAt||y.updatedAt||"")||0;
+     return ty-tx;
+   }).slice(0,count);
 }
 function renderNewArrivals(){
  const box=$("#newArrivals");if(!box)return;
  const fresh=getFreshArrivals();
- if(!fresh.length){box.className="new-arrivals-list";box.innerHTML=`<div class="new-arrivals-empty">Янги товарлар ҳозирча йўқ. Янги товар қўшилганда шу ерда кўринади.</div>`;return;}
- newArrivalIndex=newArrivalIndex%fresh.length;
- const p=fresh[newArrivalIndex];
- const title=pname(p),price=money(p.price);
+ if(!fresh.length){box.className="new-arrivals-list";box.innerHTML=`<div class="new-arrivals-empty">Янги товарлар ҳозирча йўқ.</div>`;return;}
+ newArrivalIndex=((newArrivalIndex%fresh.length)+fresh.length)%fresh.length;
+ const p=fresh[newArrivalIndex],title=pname(p),price=money(p.price);
  box.className="new-arrivals-list new-arrivals-spotlight";
- box.innerHTML=`<article class="new-arrival-spotlight"><div class="new-arrival-visual"><img src="/grocery-basket.png" alt="ЭЛ АЗЫК янги маҳсулотлари" loading="lazy"></div><div class="new-arrival-copy"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><div class="new-arrival-changing" aria-live="polite"><h3>${escapeHtml(title)}</h3><b>${price}</b></div><p>Янги келган маҳсулотлар — дўконимизда!</p><button type="button" class="primary-btn" data-new-arrival="${escapeHtml(p.id)}">${t("add")}</button></div></article>`;
- box.querySelector("[data-new-arrival]").addEventListener("click",()=>openVariantPicker(p.id));
+ let titleNode=box.querySelector(".new-arrival-changing");
+ if(!titleNode){
+   box.innerHTML=`<article class="new-arrival-spotlight"><div class="new-arrival-visual" aria-live="polite"></div><div class="new-arrival-copy"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><div class="new-arrival-changing" aria-live="polite"><h3></h3><b></b></div><p>Янги келган маҳсулотлар — дўконимизда!</p><button type="button" class="primary-btn" data-new-arrival="">${t("add")}</button></div></article>`;
+   titleNode=box.querySelector(".new-arrival-changing");
+ }
+ // Change the actual product photo as well as its name and price.
+ const visual=box.querySelector(".new-arrival-visual");
+ const photo=String(p.image||"").trim();
+ if(visual){
+   visual.innerHTML=photo
+     ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(title)}" loading="lazy">`
+     : `<div class="new-arrival-emoji" role="img" aria-label="${escapeHtml(title)}">${escapeHtml(p.emoji||"🛍️")}</div>`;
+ }
+ titleNode.innerHTML=`<h3>${escapeHtml(title)}</h3><b>${price}</b>`;
+ const btn=box.querySelector("[data-new-arrival]");
+ if(btn){btn.dataset.newArrival=String(p.id);btn.onclick=()=>openVariantPicker(p.id);}
 }
 function restartNewArrivalTimer(){
  if(newArrivalTimer)clearInterval(newArrivalTimer);
  const seconds=Math.max(180,Number(settings.newArrivalInterval)||180);
- newArrivalTimer=setInterval(()=>{const fresh=getFreshArrivals();if(fresh.length>1){newArrivalIndex=(newArrivalIndex+1)%fresh.length;renderNewArrivals();}},seconds*1000);
+ newArrivalTimer=setInterval(()=>{
+   const fresh=getFreshArrivals();
+   if(fresh.length>1){newArrivalIndex=(newArrivalIndex+1)%fresh.length;renderNewArrivals();}
+ },seconds*1000);
 }
 restartNewArrivalTimer();
 
