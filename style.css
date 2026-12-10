@@ -475,3 +475,56 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
  .group-option-card .price{font-size:14px!important}
  .group-option-card .add-btn{width:36px!important;min-width:36px!important;height:36px!important}
 }
+
+/* Modern group product cards: match the main catalogue */
+.group-options-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;max-height:min(72vh,680px)!important;overflow-y:auto!important;padding:3px 4px 10px!important}
+.group-option-card{display:flex!important;flex-direction:column!important;min-width:0!important;padding:12px!important;border:1px solid var(--line)!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 24px rgba(20,70,40,.07)!important}
+.group-option-card .product-img{height:clamp(125px,25vw,190px)!important;position:relative!important;display:grid!important;place-items:center!important;background:#fff!important;border-radius:14px!important;overflow:hidden!important}
+.group-option-card .product-img img{width:100%!important;height:100%!important;object-fit:contain!important}
+.group-card-fav{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 3px 12px #00000012;color:#f05b68;font-size:19px}
+.group-option-card h3{font-size:clamp(13px,1.5vw,17px)!important;line-height:1.3!important;min-height:2.6em!important;margin:10px 2px 7px!important;color:var(--dark)!important}
+.group-option-card .rating-row{display:flex!important;align-items:center!important;gap:5px!important;min-height:23px!important;margin:0 2px 8px!important;white-space:nowrap!important;overflow:hidden!important;font-size:11px!important}
+.group-option-card .group-stars{color:#f5a623;letter-spacing:-2px;font-size:13px}
+.group-option-card .product-meta{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;margin-top:auto!important}
+.group-option-card .price{font-size:clamp(14px,1.8vw,19px)!important;font-weight:800!important;color:#078b3c!important;white-space:nowrap!important}
+.group-option-card .add-btn{width:auto!important;min-width:40px!important;height:auto!important;min-height:42px!important;padding:9px 13px!important;border-radius:24px!important;font-size:13px!important;white-space:nowrap!important}
+@media(max-width:580px){.group-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.group-option-card{padding:8px!important;border-radius:16px!important}.group-option-card .product-img{height:125px!important}.group-option-card h3{font-size:12px!important;min-height:2.6em!important}.group-option-card .rating-row{font-size:9px!important;gap:3px!important}.group-option-card .group-stars{font-size:10px!important}.group-option-card .product-meta{flex-direction:column!important;align-items:stretch!important}.group-option-card .add-btn{width:100%!important;min-height:38px!important}.group-option-card .price{font-size:15px!important}}
+
+/* Swipe carousel inside product-group modal */
+#groupOptions.group-options-grid{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ gap:14px!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ max-height:none!important;
+ height:auto!important;
+ padding:8px 5px 16px!important;
+ scroll-snap-type:x mandatory!important;
+ scroll-padding:5px!important;
+ -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-x:contain!important;
+ scrollbar-width:thin!important;
+}
+#groupOptions .group-option-card{
+ flex:0 0 clamp(205px,42%,260px)!important;
+ width:clamp(205px,42%,260px)!important;
+ min-width:0!important;
+ scroll-snap-align:start!important;
+}
+#groupOptions .group-option-card .product-img{height:175px!important}
+#groupOptions .group-option-card .product-meta{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+#groupOptions .group-option-card .add-btn{width:auto!important;min-width:42px!important;min-height:40px!important;padding:9px 13px!important}
+#groupOptions.group-options-grid::-webkit-scrollbar{height:6px}
+#groupOptions.group-options-grid::-webkit-scrollbar-thumb{background:#c8dfd0;border-radius:20px}
+@media(max-width:580px){
+ #groupOptions.group-options-grid{gap:12px!important;padding:6px 4px 14px!important}
+ #groupOptions .group-option-card{flex-basis: min(76vw,270px)!important;width:min(76vw,270px)!important;padding:10px!important}
+ #groupOptions .group-option-card .product-img{height:175px!important}
+ #groupOptions .group-option-card h3{font-size:14px!important;min-height:36px!important}
+ #groupOptions .group-option-card .rating-row{font-size:10px!important}
+ #groupOptions .group-option-card .product-meta{flex-direction:row!important;align-items:center!important}
+ #groupOptions .group-option-card .price{font-size:16px!important}
+ #groupOptions .group-option-card .add-btn{width:auto!important;min-width:42px!important}
+}
