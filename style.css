@@ -618,3 +618,8 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 #newArrivalProductPicker .admin-item{padding:10px 12px;margin:6px 0;border:1px solid #dceee2;border-radius:12px;background:#fff;cursor:pointer}
 #newArrivalProductPicker input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:#079b45}
 #newArrivalProductPicker .admin-item span{min-width:0}
+
+/* New-arrivals product photo: larger while preserving the entire product image */
+.new-arrival-visual{height:270px!important;min-height:270px!important;overflow:visible!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.new-arrival-visual img{width:125%!important;height:125%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:scale(1.08);transform-origin:center center}
+@media(max-width:600px){.new-arrival-visual{height:190px!important;min-height:190px!important}.new-arrival-visual img{width:125%!important;height:125%!important;transform:scale(1.05)}}
