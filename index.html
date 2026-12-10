@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
+<header class="topbar" id="top">
   <a class="brand" href="#"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
   <div class="header-actions">
     <select id="language" aria-label="Language">
@@ -46,7 +46,7 @@
     <nav id="categories" class="categories"></nav><div class="catalog-tools"><button class="category" id="showFavorites">♥ Севимлилар</button><button class="category" id="showPromos">％ Акциялар</button></div>
     <div id="products" class="products"></div>
   </section>
-<section class="track-panel"><div><span class="eyebrow">БУЮРТМАНГИЗ ҚАЕРДА?</span><h2>Буюртмани кузатиш</h2><p>Буюртма рақами ва телефон рақамингизни киритинг.</p></div><form id="trackForm"><input name="orderId" placeholder="EA-..." required><input name="phone" placeholder="Телефон рақами" required><button class="primary-btn" type="submit">Текшириш</button></form><div id="trackResult" aria-live="polite"></div></section>
+<section class="track-panel" id="trackPanel"><div><span class="eyebrow">БУЮРТМАНГИЗ ҚАЕРДА?</span><h2>Буюртмани кузатиш</h2><p>Буюртма рақами ва телефон рақамингизни киритинг.</p></div><form id="trackForm"><input name="orderId" placeholder="EA-..." required><input name="phone" placeholder="Телефон рақами" required><button class="primary-btn" type="submit">Текшириш</button></form><div id="trackResult" aria-live="polite"></div></section>
 </main>
 
 <footer><div class="brand footer-brand"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><small>© 2026 ЭЛ АЗЫК</small></footer>
@@ -123,6 +123,13 @@
   </section>
 </div>
 <div class="overlay" id="variantOverlay"><section class="modal variant-modal"><div class="drawer-head"><h2 id="variantTitle">Товар турини танланг</h2><button class="close" data-close="variantOverlay">×</button></div><div id="variantOptions" class="variant-options"></div></section></div>
+<nav class="mobile-bottom-nav" aria-label="Асосий меню">
+  <button type="button" class="bottom-nav-item active" data-mobile-nav="home" aria-label="Бош саҳифа"><span>⌂</span><small data-i18n="navHome">Бош саҳифа</small></button>
+  <button type="button" class="bottom-nav-item" data-mobile-nav="catalog" aria-label="Бўлимлар"><span>▦</span><small data-i18n="navCatalog">Бўлимлар</small></button>
+  <button type="button" class="bottom-nav-item" data-mobile-nav="favorites" aria-label="Севимли"><span>♥</span><small data-i18n="navFavorites">Севимли</small></button>
+  <button type="button" class="bottom-nav-item" data-mobile-nav="cart" aria-label="Сават"><span>🛒<i id="bottomCartCount" hidden>0</i></span><small data-i18n="navCart">Сават</small></button>
+  <button type="button" class="bottom-nav-item" data-mobile-nav="orders" aria-label="Буюртмалар"><span>📦</span><small data-i18n="navOrders">Буюртма</small></button>
+</nav>
 <div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>

@@ -390,3 +390,29 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 
 .benefit-icon{font-size:28px;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#effaf2}
 .admin-tabs .tab{border-radius:12px 12px 0 0}.admin-tabs .tab.active{background:#f0faf3}
+
+
+/* EL AZYK mobile refinements: show complete campaign artwork */
+.ad-banner-full-image{
+  width:100%;
+  height:auto;
+  aspect-ratio:auto;
+  max-height:none;
+  object-fit:contain;
+  object-position:center;
+}
+.ad-banner-full-link{background:#f5fbf6}
+@media(max-width:700px){
+  .ad-banner-full-image{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+  .ad-banner{padding-left:10px;padding-right:10px}
+  .track-panel{scroll-margin-top:18px}
+  #catalog,#favoritesSection{scroll-margin-top:16px}
+}
+@media(max-width:600px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .mobile-bottom-nav{height:calc(68px + env(safe-area-inset-bottom));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav-item>span{font-size:22px}
+  .bottom-nav-item small{font-size:9px}
+  .bottom-nav-item i[hidden]{display:none}
+  .bottom-nav-item i:not([hidden]){display:grid}
+}
