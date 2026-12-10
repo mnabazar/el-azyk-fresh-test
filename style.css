@@ -528,3 +528,18 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
  #groupOptions .group-option-card .price{font-size:16px!important}
  #groupOptions .group-option-card .add-btn{width:auto!important;min-width:42px!important}
 }
+
+/* Variant chooser redesigned to match storefront product cards */
+#variantOptions.variant-carousel{display:flex!important;flex-direction:row!important;gap:14px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;-webkit-overflow-scrolling:touch!important;padding:8px 4px 16px!important;margin:8px 0!important}
+#variantOptions .variant-card{flex:0 0 210px!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:9px!important;padding:12px!important;border:1px solid #dcebe0!important;border-radius:18px!important;background:#fff!important;box-shadow:0 7px 20px rgba(20,70,40,.07)!important;scroll-snap-align:start!important}
+#variantOptions .variant-card-photo{height:150px!important;width:100%!important;border-radius:13px!important;background:#fff!important;display:grid!important;place-items:center!important;overflow:hidden!important}
+#variantOptions .variant-card-photo img{width:100%!important;height:100%!important;object-fit:contain!important}
+#variantOptions .variant-card-name{font-size:15px!important;line-height:1.3!important;min-height:2.6em!important;color:var(--dark)!important}
+#variantOptions .variant-card-price{font-size:17px!important;color:var(--green)!important}
+#variantOptions .variant-card-add{border:0!important;border-radius:24px!important;min-height:42px!important;background:linear-gradient(110deg,#10bd50,#078638)!important;color:#fff!important;font-weight:800!important;padding:9px 12px!important}
+#variantOptions.variant-carousel::-webkit-scrollbar{height:6px}
+#variantOptions.variant-carousel::-webkit-scrollbar-thumb{background:#c8dfcf;border-radius:10px}
+.discount-badge{display:flex!important;align-items:center!important;gap:4px!important;border-radius:20px 20px 20px 5px!important;background:linear-gradient(135deg,#ff6b55,#e52d43)!important;box-shadow:0 4px 12px rgba(229,45,67,.22)!important;padding:7px 10px!important;font-size:11px!important;letter-spacing:.2px!important}
+.discount-badge:before{content:"✦";font-size:12px}
+#cartSuggestions{display:none!important}
+@media(max-width:600px){#variantOptions .variant-card{flex-basis: min(66vw,230px)!important;padding:10px!important}#variantOptions .variant-card-photo{height:135px!important}#variantOptions .variant-card-name{font-size:14px!important}}
