@@ -96,7 +96,7 @@
         <label><span>Товар расмини компьютердан танланг</span><input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div id="imagePreview" class="fine-print" style="margin:6px 0 12px">Расм танланмаган</div>
         <label><span data-i18n="image">Сүрөт URL (кааласаңыз)</span><input name="image" placeholder="https://..."></label>
-        <label class="variants-field"><span data-i18n="variantsLabel">Товар турлари (ҳар қаторда: ном | расм URL | нарх)</span><textarea name="variants" rows="4" placeholder="Қизил конфет | https://rasm1.jpg | 100&#10;Яшил конфет | https://rasm2.jpg | 100"></textarea><small>Ҳар бир турни янги қатордан киритинг. Нарх бўш қолса, асосий товар нархи ишлатилади.</small></label>
+        <div class="variants-field"><div class="variants-heading"><span data-i18n="variantsLabel">Товар турлари</span><button type="button" id="addVariantRow" class="variant-add-btn">＋ Тур қўшиш</button></div><div id="variantRows" class="variant-rows"></div><small>Ҳар бир тур учун ном, расм URL ва нархни киритинг. Нарх бўш қолса, асосий товар нархи ишлатилади.</small></div>
         <button class="primary-btn full" type="submit" data-i18n="saveProduct">Товарды сактоо</button>
       </form>
       <div id="adminProductList" class="admin-list"></div>

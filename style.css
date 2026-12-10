@@ -245,9 +245,8 @@ button.rate-star {
 .variant-photo img{width:100%;height:100%;object-fit:contain;background:#fff}
 .variant-info{flex:1}.variant-info b,.variant-info small{display:block}.variant-info small{margin-top:5px;color:var(--green);font-weight:800}
 .variant-select{width:30px;height:30px;border-radius:50%;background:var(--lime);color:var(--green);display:grid;place-items:center;font-size:20px;font-weight:800}
-.variants-field{grid-column:1/-1}
-.variants-field textarea{resize:vertical;min-height:90px}
-.variants-field small{display:block;color:var(--muted);font-size:10px;margin-top:6px;line-height:1.5}
+.variants-field{grid-column:1/-1;min-width:0}.variants-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:var(--dark);font-weight:700}.variant-add-btn{border:1px solid #b9ddc4;background:#f1faf3;color:var(--green);border-radius:10px;padding:9px 13px;font-weight:700;white-space:nowrap;cursor:pointer}.variant-rows{display:grid;gap:9px}.variant-row{display:grid;grid-template-columns:1fr 1.35fr .75fr 36px;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fbfefb}.variant-row label{display:grid;gap:5px;min-width:0}.variant-row label span{font-size:11px;color:var(--muted)}.variant-row input{width:100%;min-width:0;padding:10px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--dark)}.variant-remove{height:38px;width:36px;border:0;border-radius:9px;background:#fff0f0;color:#d33;font-size:22px;cursor:pointer}.variants-field small{display:block;color:var(--muted);font-size:10px;margin-top:7px;line-height:1.5}
+@media(max-width:700px){.variant-row{grid-template-columns:1fr 1fr 36px}.variant-row label:nth-child(1){grid-column:1/3}.variant-row label:nth-child(2){grid-column:1/2}.variant-row label:nth-child(3){grid-column:2/3}.variant-row .variant-remove{grid-column:3;grid-row:2}}
 @media(max-width:700px){.new-arrivals-section{margin:18px 12px 24px;padding:0}.new-arrival-card{padding:13px;gap:12px}.new-arrival-card>img,.new-arrival-emoji{width:85px;height:85px}.new-arrival-card h3{font-size:15px}.new-arrival-card .primary-btn{padding:10px 12px;font-size:12px}}
 @media(max-width:420px){.new-arrival-card{flex-wrap:wrap}.new-arrival-card>div{min-width:calc(100% - 105px)}.new-arrival-card .primary-btn{width:100%}}
 
