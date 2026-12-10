@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#147a45">
 <title>ЭЛ АЗЫК — Онлайн магазин</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261210b">
 </head>
 <body>
 <header class="topbar" id="top">
   <a class="brand" href="#"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
   <div class="header-actions">
     <select id="language" aria-label="Language">
-      <option value="ky">Кыргызча</option><option value="ru">Русский</option><option value="uz">O‘zbekcha</option>
+      <option value="ky">Кыргызча</option><option value="ru">Русский</option><option value="uz">O‘zbekcha</option><option value="en">English</option>
     </select>
     <button class="icon-btn" id="cartOpen">🛒 <span id="cartCount">0</span></button>
     <button class="admin-link" id="adminOpen">⚙ <span data-i18n="admin">Админ</span></button>
@@ -26,7 +26,7 @@
     <p data-i18n="heroText">Сүйүктүү товарларыңызды тандаңыз. Биз сизге жеткирип беребиз.</p>
     <a class="primary-btn" href="#catalog" data-i18n="shopNow">Азыр сатып алуу</a>
   </div>
-  <div class="hero-art" aria-hidden="true"><img class="hero-basket-image" src="/grocery-basket.png?v=2" alt="Янги озиқ-овқатлар солинган сават" onerror="this.hidden=true;this.parentElement.classList.add('basket-image-missing')"></div>
+  <div class="hero-art" aria-hidden="true"><img class="hero-basket-image" src="/assets/hero-grocery-basket.webp" alt="Янги озиқ-овқатлар солинган сават"></div>
 </section>
 
 <main>
@@ -94,7 +94,7 @@
         <label><span>Товар расмини компьютердан танланг</span><input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div id="imagePreview" class="fine-print" style="margin:6px 0 12px">Расм танланмаган</div>
         <label><span data-i18n="image">Сүрөт URL (кааласаңыз)</span><input name="image" placeholder="https://..."></label>
-        <div class="variants-field"><div class="variant-editor-head"><b data-i18n="variantsLabel">Товар турлари</b><button type="button" id="addVariantRow" class="edit">＋ Тур қўшиш</button></div><div id="variantEditor" class="variant-editor"></div><small>Ҳар бир тур учун ном, нарх ва алоҳида расм танланг. Истаганча тур қўшиш мумкин.</small><textarea name="variants" hidden></textarea></div>
+        <label class="variants-field"><span data-i18n="variantsLabel">Товар турлари (ҳар қаторда: ном | расм URL | нарх)</span><textarea name="variants" rows="4" placeholder="Қизил конфет | https://rasm1.jpg | 100&#10;Яшил конфет | https://rasm2.jpg | 100"></textarea><small>Ҳар бир турни янги қатордан киритинг. Нарх бўш қолса, асосий товар нархи ишлатилади.</small></label>
         <button class="primary-btn full" type="submit" data-i18n="saveProduct">Товарды сактоо</button>
       </form>
       <div id="adminProductList" class="admin-list"></div>
@@ -131,5 +131,5 @@
   <button type="button" class="bottom-nav-item" data-mobile-nav="orders" aria-label="Буюртмалар"><span>📦</span><small data-i18n="navOrders">Буюртма</small></button>
 </nav>
 <div id="toast" class="toast"></div>
-<script src="app.js"></script>
+<script src="app.js?v=20261210c"></script>
 </body></html>

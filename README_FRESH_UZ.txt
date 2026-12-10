@@ -30,3 +30,17 @@
 - Савдо статистикаси мавжуд буюртмалардан ҳисобланади.
 - Буюртма tracking шахсий маълумотни очмаслик учун буюртма ID ва телефон мос келганда фақат ҳолатни кўрсатади.
 - Буюртма ҳолатини ўзгартириш админ сессиясини талаб қилади.
+
+2026-12-10 MOBILE PRODUCT IMAGE UPDATE
+- index.html, app.js, style.css ва server.js янгиланди.
+- assets/ папкасида бош саҳифа учун grocery basket расми ҳамда қора нон/оддий нон расмлари бор.
+- server.js /assets манзилидан расмларни кўрсатади.
+- Нон вариантларига ўз расмини админ панелдан юкламасангиз ҳам, номига қараб мос расм автоматик чиқади.
+- Админ панелда юкланган шахсий товар расми автоматик fallback расмдан устун туради.
+
+YANGI YANGILANISH — 4 TIL
+- Til tanlash menyusiga English qo‘shildi.
+- Asosiy sahifa, katalog, savat, buyurtma formasi va admin panelining mavjud tarjima kalitlari uchun inglizcha matnlar qo‘shildi.
+- Yangi standart mahsulotlarda inglizcha nomlar ham mavjud.
+- Eski mahsulotlarda inglizcha nom bo‘lmasa, ruscha yoki qirg‘izcha nom ko‘rsatiladi; admin paneldan mahsulot nomini kiritish hozircha tanlangan tilda saqlanadi.
+- Valyuta inglizcha interfeysda KGS ko‘rinishida chiqadi.
