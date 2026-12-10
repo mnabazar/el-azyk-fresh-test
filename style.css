@@ -416,3 +416,11 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
   .bottom-nav-item i[hidden]{display:none}
   .bottom-nav-item i:not([hidden]){display:grid}
 }
+
+/* EL AZYK: real grocery basket artwork and photo fallback for product variants */
+.hero-art{display:grid;place-items:center;flex:0 0 320px;position:relative;z-index:1}
+.hero-basket-image{display:block;width:100%;height:100%;max-height:270px;object-fit:contain;filter:drop-shadow(0 18px 18px #003d1e38)}
+.variant-photo{display:grid;place-items:center;overflow:hidden}
+.variant-photo img{width:100%;height:100%;object-fit:contain;padding:5px}
+.variant-emoji{font-size:38px;line-height:1}
+@media(max-width:600px){.hero-art{flex:0 0 108px;width:108px;height:125px;right:4px;bottom:4px}.hero-basket-image{max-height:125px}.hero-copy{max-width:76%}}
