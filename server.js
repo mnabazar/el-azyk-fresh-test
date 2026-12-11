@@ -197,6 +197,26 @@ async function updateOrderById(orderId, updater) {
 function cleanCourier(c) {
   return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false };
 }
+// Live anonymous storefront presence (heartbeat; no IP, phone, or address stored).
+const onlineVisitors = new Map();
+app.post("/api/visitor/ping", (req, res) => {
+  const id = String(req.body?.visitorId || "").slice(0, 80);
+  if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id)) return res.status(400).json({ ok:false });
+  const page = String(req.body?.page || "Бош саҳифа").slice(0, 80);
+  const language = String(req.body?.language || "").slice(0, 12);
+  onlineVisitors.set(id, { id, page, language, lastSeen: Date.now() });
+  res.json({ ok:true });
+});
+app.get("/api/admin/online-visitors", requireAdmin, (_req, res) => {
+  const cutoff = Date.now() - 90 * 1000;
+  for (const [id, v] of onlineVisitors) if (v.lastSeen < cutoff) onlineVisitors.delete(id);
+  const visitors = [...onlineVisitors.values()].sort((a,b)=>b.lastSeen-a.lastSeen).map(v => ({
+    visitor: `Меҳмон-${v.id.slice(-4).toUpperCase()}`, page: v.page, language: v.language,
+    secondsAgo: Math.max(0, Math.floor((Date.now()-v.lastSeen)/1000))
+  }));
+  res.json({ ok:true, count:visitors.length, visitors, updatedAt:new Date().toISOString() });
+});
+
 const loginAttempts = new Map();
 app.post("/api/admin/login", (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown", now = Date.now();
