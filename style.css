@@ -755,3 +755,6 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 .quick-success-number{padding:12px 18px;border-radius:13px;background:#e9f9ed;color:#126b35;font-size:17px}
 .quick-success-card .quick-modal-submit{width:100%}
 @media(max-width:600px){#quickContactModal{padding:14px!important}#quickContactModal .quick-modal-card{width:min(100%,430px)!important;padding:24px 18px 20px!important}.quick-success-card{padding:28px 20px 22px!important}}
+
+/* Admin tabs: keep the restored live visitors tab reachable on phones. */
+.admin-tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:thin;flex-wrap:nowrap}.admin-tabs .tab{flex:0 0 auto}

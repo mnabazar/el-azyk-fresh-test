@@ -197,6 +197,31 @@ async function updateOrderById(orderId, updater) {
 function cleanCourier(c) {
   return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false };
 }
+// Anonymous live visitor presence (no names, phone numbers, or IP addresses stored).
+const liveVisitors = new Map();
+const VISITOR_TTL_MS = 90 * 1000;
+app.post("/api/visitor/heartbeat", (req, res) => {
+  const id = String(req.body?.id || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80);
+  if (id.length < 12) return res.status(400).json({ ok: false, error: "Visitor ID invalid" });
+  const page = String(req.body?.page || "/").slice(0, 120);
+  const language = ["uz", "ru", "ky", "en"].includes(req.body?.language) ? req.body.language : "unknown";
+  const device = req.body?.device === "mobile" ? "mobile" : "desktop";
+  liveVisitors.set(id, { id, page, language, device, lastSeen: Date.now() });
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true });
+});
+app.get("/api/admin/online-visitors", requireAdmin, (_req, res) => {
+  const now = Date.now();
+  for (const [id, visitor] of liveVisitors) if (now - visitor.lastSeen > VISITOR_TTL_MS) liveVisitors.delete(id);
+  const visitors = [...liveVisitors.values()].sort((a, b) => b.lastSeen - a.lastSeen).map(v => ({
+    id: v.id.slice(0, 8), page: v.page, language: v.language, device: v.device,
+    lastSeenSeconds: Math.max(0, Math.floor((now - v.lastSeen) / 1000))
+  }));
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ ok: true, count: visitors.length, mobile: visitors.filter(v => v.device === "mobile").length,
+    desktop: visitors.filter(v => v.device === "desktop").length, visitors });
+});
+
 const loginAttempts = new Map();
 app.post("/api/admin/login", (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown", now = Date.now();
