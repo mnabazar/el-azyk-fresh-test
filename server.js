@@ -273,10 +273,13 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const shopClosed = s.shopClosed === true;
   const shopAddress = String(s.shopAddress || "").trim().slice(0,240);
   const shopMapUrl = String(s.shopMapUrl || "").trim().slice(0,1000);
+  const shopGallery = Array.isArray(s.shopGallery) ? s.shopGallery.filter(x => typeof x === "string" && /^https?:\/\//i.test(x)).slice(0,12) : [];
+  const shopVideoUrl = String(s.shopVideoUrl || "").trim().slice(0,1000);
+  if (shopVideoUrl && !/^https?:\/\//i.test(shopVideoUrl)) return res.status(400).json({ok:false,error:"Видео ҳаволаси нотўғри."});
   const validTime = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
   if (!validTime(shopOpenTime) || !validTime(shopCloseTime)) return res.status(400).json({ ok:false, error:"Иш вақти нотўғри киритилган." });
   if (shopMapUrl && !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(shopMapUrl)) return res.status(400).json({ ok:false, error:"Google Maps ҳаволаси нотўғри." });
-  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, newArrivalProductIds, adEnabled, adTitle, adText, adImage, adButton, adLink, shopOpenTime, shopCloseTime, shopClosed, shopAddress, shopMapUrl }); res.json({ ok: true }); }
+  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, newArrivalProductIds, adEnabled, adTitle, adText, adImage, adButton, adLink, shopOpenTime, shopCloseTime, shopClosed, shopAddress, shopMapUrl, shopGallery, shopVideoUrl }); res.json({ ok: true }); }
   catch (e) { console.error("SETTINGS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламалар сақланмади." }); }
 });
 app.post("/api/products", requireAdmin, async (req, res) => {

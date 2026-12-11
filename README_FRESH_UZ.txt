@@ -61,3 +61,10 @@ YANGI YANGILANISH — 4 TIL
 - Курьер буюртмани "Етказилди" деб белгилайди.
 - Агар курьерда бошқа фаол буюртма қолмаса, у автоматик бўш ҳолатга қайтади.
 - Курьер кабинети янги буюртмаларни ҳар 5 секундда текширади; овоз/браузер хабарномаси учун курьер саҳифасида рухсат бериш керак.
+
+YANGI ADMIN BO'LIMI (2026-12-11):
+- Admin panelda "🏪 Магазин" bo'limi qo'shildi.
+- Ish vaqti, yopiq/ochiq holati, manzil va Google Maps havolasi alohida saqlanadi.
+- Bir nechta do'kon rasmi serverga yuklanadi va mijozlarga ko'rsatiladi (12 tagacha).
+- Do'kon videosi uchun YouTube yoki MP4 havolasi saqlanadi; mijozlar havola orqali ochadi.
+- O'zgarishlar /api/settings orqali admin sessiyasi bilan saqlanadi.
