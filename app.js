@@ -165,6 +165,9 @@ $("#adminLogout").onclick=async()=>{
   try{await fetch("/api/admin/logout",{method:"POST"});}catch(_e){}
   adminAuthenticated=false;close("adminOverlay");toast("Админ панелидан чиқдингиз.");
 };document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)close(o.id)}));$("#checkoutOpen").onclick=()=>{if(subtotal()){close("cartOverlay");renderCart();showOverlay("checkoutOverlay")}};
+const checkoutPhone=$("#checkoutForm")?.elements.phone;
+if(checkoutPhone){checkoutPhone.addEventListener("change",async()=>{const phone=checkoutPhone.value.trim(),box=$("#checkoutLoyaltyBalance"),use=$("#loyaltyUse");if(!phone)return;box.textContent="Бонус баланси текширилмоқда...";try{const r=await fetch("/api/loyalty?phone="+encodeURIComponent(phone));const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Текшириб бўлмади");box.textContent=`Мавжуд бонус: ${Number(d.points)||0} сом`;use.max=String(Number(d.points)||0);}catch(err){box.textContent="Бонусни текшириб бўлмади: "+err.message;use.max="0";}});}
+const loyaltyInput=$("#loyaltyUse");if(loyaltyInput)loyaltyInput.addEventListener("input",()=>{const base=subtotal()+delivery(),use=Math.min(Math.max(0,Number(loyaltyInput.value)||0),base);$("#checkoutTotal").textContent=money(base-use);});
 const locationBtn=$("#getLocationBtn");
 if(locationBtn)locationBtn.onclick=()=>{const status=$("#locationStatus"),form=$("#checkoutForm");if(!navigator.geolocation){status.textContent="Бу қурилма геолокацияни қўлламайди. Манзилни қўлда киритинг.";return;}locationBtn.disabled=true;status.textContent="Жойлашув аниқланмоқда...";navigator.geolocation.getCurrentPosition(pos=>{form.elements.locationLat.value=pos.coords.latitude;form.elements.locationLng.value=pos.coords.longitude;form.elements.locationAccuracy.value=Math.round(pos.coords.accuracy||0);status.textContent=`Жойлашув олинди ✓ Аниқлик: тахминан ${Math.round(pos.coords.accuracy||0)} м. Харитада курьер кўради.`;locationBtn.disabled=false;},err=>{status.textContent=err.code===1?"Жойлашувга рухсат берилмади. Браузерда рухсат беринг ёки манзилни қўлда киритинг.":"Жойлашувни аниқлаб бўлмади. Манзилни қўлда киритинг.";locationBtn.disabled=false;},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});};
 $("#checkoutForm").onsubmit=async e=>{
@@ -175,11 +178,12 @@ $("#checkoutForm").onsubmit=async e=>{
   toast("Буюртма юборилмоқда...");
   if(!Object.keys(cart).length){toast(t("emptyCart"));if(submitButton){submitButton.disabled=false;submitButton.textContent=t("confirmOrder");}return;}
   const data=Object.fromEntries(new FormData(e.target));
+  const loyaltyUse=Math.max(0,Math.floor(Number(data.loyaltyUse)||0));
   const orderItems=Object.entries(cart).map(([key,n])=>{const d=cartDetails(key);return d?{productId:String(key).split("::")[0],name:d.name,variant:d.v?(typeof d.v.name==="object"?(d.v.name[lang]||d.v.name.ky):d.v.name):"",image:d.image,qty:Number(n)||0,price:d.price,costPrice:Number(products.find(p=>String(p.id)===String(String(key).split("::")[0]))?.costPrice)||0}:null;}).filter(x=>x&&x.qty>0);
   const itemsSubtotal=orderItems.reduce((sum,item)=>sum+(Number(item.price)||0)*(Number(item.qty)||0),0);
   const orderDelivery=itemsSubtotal===0?0:(itemsSubtotal>=Number(settings.freeFrom||0)?0:Number(settings.fee)||0);
   const lat=Number(data.locationLat),lng=Number(data.locationLng);const hasGeo=data.locationLat!==""&&data.locationLng!==""&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
-  const order={date:new Date().toLocaleString(),...data,paymentMethod:data.paymentMethod||"cash",locationLat:hasGeo?lat:null,locationLng:hasGeo?lng:null,locationAccuracy:data.locationAccuracy?Number(data.locationAccuracy):null,items:orderItems,subtotal:itemsSubtotal,total:itemsSubtotal+orderDelivery,delivery:orderDelivery,currency:"KGS"};
+  const order={date:new Date().toLocaleString(),...data,paymentMethod:data.paymentMethod||"cash",loyaltyUse,locationLat:hasGeo?lat:null,locationLng:hasGeo?lng:null,locationAccuracy:data.locationAccuracy?Number(data.locationAccuracy):null,items:orderItems,subtotal:itemsSubtotal,total:itemsSubtotal+orderDelivery,delivery:orderDelivery,currency:"KGS"};
   if(!order.name||!order.phone||!order.address||!order.items.length){toast("Исм, телефон ва манзилни тўлдиринг.");if(submitButton){submitButton.disabled=false;submitButton.textContent=t("confirmOrder");}return;}
   const waWindow=window.open("about:blank","_blank");
   let result={};
@@ -209,7 +213,7 @@ $("#checkoutForm").onsubmit=async e=>{
     if(submitButton){submitButton.disabled=false;submitButton.textContent=t("confirmOrder");}
     return;
   }
-  order.id=result.orderId||"";orders.unshift(order);cart={};save();renderCart();e.target.reset();const trackForm=$("#trackForm");if(trackForm){trackForm.elements.orderId.value=order.id;trackForm.elements.phone.value=order.phone;}close("checkoutOverlay");
+  order.id=result.orderId||"";if(Number.isFinite(Number(result.total)))order.total=Number(result.total);order.loyaltySpent=Number(result.loyaltySpent)||0;orders.unshift(order);cart={};save();renderCart();e.target.reset();const trackForm=$("#trackForm");if(trackForm){trackForm.elements.orderId.value=order.id;trackForm.elements.phone.value=order.phone;}close("checkoutOverlay");
   if(result.telegramSent===false){
     console.error("Telegram delivery failed:",result.warning||"Unknown Telegram error");
     toast("Буюртма сақланди, лекин Telegramга бормади: "+(result.warning||"хатолик"));

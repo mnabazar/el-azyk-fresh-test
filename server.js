@@ -487,8 +487,10 @@ app.get("/api/loyalty", async (req, res) => {
   try {
     const all = await readOrders();
     const mine = all.filter(o => String(o.phone || "").replace(/\D/g, "") === phone && o.status === "Етказилди" && o.loyaltyAwarded);
-    const points = mine.reduce((sum,o)=>sum + Math.max(0, Number(o.loyaltyPoints)||0), 0);
-    res.json({ ok:true, points, orders:mine.length, history:mine.slice(0,20).map(o=>({id:o.id, points:Number(o.loyaltyPoints)||0, date:o.loyaltyAwardedAt||o.createdAt||o.date||""})) });
+    const earned = mine.reduce((sum,o)=>sum + Math.max(0, Number(o.loyaltyPoints)||0), 0);
+    const spent = all.filter(o => String(o.phone || "").replace(/\D/g, "") === phone).reduce((sum,o)=>sum + Math.max(0, Number(o.loyaltySpent)||0), 0);
+    const points = Math.max(0, earned - spent);
+    res.json({ ok:true, points, earned, spent, orders:mine.length, history:mine.slice(0,20).map(o=>({id:o.id, points:Number(o.loyaltyPoints)||0, date:o.loyaltyAwardedAt||o.createdAt||o.date||""})) });
   } catch(e) { console.error("LOYALTY_READ_FAILED:",e.message); res.status(500).json({ok:false,error:"Бонус маълумотини олиб бўлмади."}); }
 });
 
@@ -500,6 +502,7 @@ app.post("/api/order", async (req, res) => {
   if (b.paymentMethod && b.paymentMethod !== "cash")
     return res.status(400).json({ ok: false, error: "Онлайн тўлов ҳали уланмаган. Илтимос, нақд тўловни танланг." });
   b.paymentMethod = "cash";
+  const requestedLoyalty = Math.max(0, Math.floor(Number(b.loyaltyUse) || 0));
   if (String(b.name).length > 120 || String(b.phone).length > 40 || String(b.address).length > 500 || String(b.comment || "").length > 1000 || b.items.length > 100)
     return res.status(400).json({ ok: false, error: "Буюртма маълумотлари меъёрдан ошди." });
   // Омбор қолдиғини серверда текшириш ва буюртма қабул қилинганда камайтириш.
@@ -527,6 +530,25 @@ app.post("/api/order", async (req, res) => {
     console.error("STOCK_CHECK_FAILED:", e.message);
     return res.status(500).json({ ok: false, error: "Омбор қолдиғини текшириб бўлмади. Кейинроқ қайта урининг." });
   }
+  let loyaltyBalance = 0;
+  try {
+    if (requestedLoyalty > 0) {
+      const phone = String(b.phone).replace(/\D/g, "");
+      if (phone.length < 7) throw new Error("Бонус учун телефон рақами нотўғри.");
+      const allOrders = await readOrders();
+      const earned = allOrders.filter(o => String(o.phone || "").replace(/\D/g, "") === phone && o.status === "Етказилди" && o.loyaltyAwarded).reduce((sum,o)=>sum+Math.max(0,Number(o.loyaltyPoints)||0),0);
+      const spent = allOrders.filter(o => String(o.phone || "").replace(/\D/g, "") === phone).reduce((sum,o)=>sum+Math.max(0,Number(o.loyaltySpent)||0),0);
+      loyaltyBalance = Math.max(0, earned-spent);
+      if (requestedLoyalty > loyaltyBalance) throw new Error(`Бонус етарли эмас. Мавжуд баланс: ${loyaltyBalance} сом.`);
+      const payable = Math.max(0, Number(b.subtotal)||0) + Math.max(0,Number(b.delivery)||0);
+      if (requestedLoyalty > payable) throw new Error("Бонус буюртма суммасидан кўп бўлиши мумкин эмас.");
+    }
+  } catch(e) {
+    if (productsBefore && productsAfter) { try { await writeProducts(productsBefore); } catch(restoreError) { console.error("STOCK_ROLLBACK_FAILED:",restoreError.message); } }
+    return res.status(400).json({ok:false,error:e.message||"Бонус балансини текшириб бўлмади."});
+  }
+  b.loyaltySpent = requestedLoyalty;
+  b.total = Math.max(0, Number(b.subtotal)||0) + Math.max(0, Number(b.delivery)||0) - requestedLoyalty;
   let autoCourier = null;
   try {
     const settings = await readSettings();
@@ -542,10 +564,10 @@ app.post("/api/order", async (req, res) => {
   }
   try {
     await telegram("sendMessage", { chat_id: ADMIN_CHAT_ID, text: formatOrder(order) });
-    res.status(201).json({ ok: true, saved: true, telegramSent: true, orderId: order.id });
+    res.status(201).json({ ok: true, saved: true, telegramSent: true, orderId: order.id, total: order.total, loyaltySpent: order.loyaltySpent });
   } catch (e) {
     console.error("TELEGRAM_SEND_FAILED:", e.message);
-    res.status(202).json({ ok: true, saved: true, telegramSent: false, orderId: order.id, warning: e.message });
+    res.status(202).json({ ok: true, saved: true, telegramSent: false, orderId: order.id, total: order.total, loyaltySpent: order.loyaltySpent, warning: e.message });
   }
 });
 
