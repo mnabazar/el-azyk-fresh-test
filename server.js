@@ -28,7 +28,7 @@ const supabase = SUPABASE_URL && SUPABASE_SECRET_KEY
   : null;
 
 app.disable("x-powered-by");
-app.use(express.json({ limit: "8mb" }));
+app.use(express.json({ limit: "12mb" }));
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return fallback; }
@@ -367,7 +367,7 @@ app.get("/api/courier/orders", requireCourier, async (req, res) => {
   try {
     const all = await readOrders();
     const orders = all.filter(o => String(o.courierId || "") === req.courierSession.courierId)
-      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, locationLat: o.locationLat ?? null, locationLng: o.locationLng ?? null, locationAccuracy: o.locationAccuracy ?? null, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "" }));
+      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, locationLat: o.locationLat ?? null, locationLng: o.locationLng ?? null, locationAccuracy: o.locationAccuracy ?? null, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "", requestMessage:o.requestMessage||"", voiceUrl:o.voiceUrl||"" }));
     res.json({ ok: true, orders });
   } catch (e) { console.error("COURIER_ORDERS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Буюртмаларни олиб бўлмади." }); }
 });
@@ -405,7 +405,7 @@ app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
     const settings = await readSettings();
     const courier = (settings.couriers || []).find(c => c.id === courierId && c.active !== false && c.available !== false);
     if (!courier) return res.status(409).json({ ok: false, error: "Бу курьер банд ёки фаол эмас. Бўш курьерни танланг." });
-    const updated = await updateOrderById(orderId, order => ({ ...order, courierId: courier.id, courierName: courier.name, assignedAt: new Date().toISOString(), status: "Курьерда" }));
+    const updated = await updateOrderById(orderId, order => order.requestType === "quick" && order.status !== "Қабул қилинди" && order.status !== "Тайёрланмоқда" ? null : ({ ...order, courierId: courier.id, courierName: courier.name, assignedAt: new Date().toISOString(), status: "Курьерда" }));
     if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
     // Бир курьерга бир вақтда битта фаол буюртма: бириктирилгандан кейин банд қилинади.
     const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
@@ -457,7 +457,7 @@ app.get("/api/order-status", async (req, res) => {
       const found = (settings.couriers || []).find(c => String(c.id) === String(order.courierId));
       if (found && found.active !== false) courier = { name: String(found.name || order.courierName || ""), phone: String(found.phone || "") };
     }
-    return res.json({ ok: true, orderId: order.id, status: order.status || "Қабул қилинди", createdAt: order.createdAt || order.date || "", courier, items: (order.items||[]).map(x=>({name:String(x.name||""),qty:Number(x.qty)||0,image:String(x.image||"").slice(0,2000)})) });
+    return res.json({ ok: true, orderId: order.id, status: order.status || "Қабул қилинди", createdAt: order.createdAt || order.date || "", courier, customer:{name:String(order.name||""),phone:String(order.phone||""),address:String(order.address||"")}, items: (order.items||[]).map(x=>({name:String(x.name||""),qty:Number(x.qty)||0,image:String(x.image||"").slice(0,2000)})) });
   } catch (e) { console.error("ORDER_TRACK_FAILED:", e.message); return res.status(500).json({ ok: false, error: "Ҳозир текшириб бўлмади." }); }
 });
 app.post("/api/order-status", requireAdmin, async (req, res) => {
@@ -502,14 +502,30 @@ app.get("/api/loyalty", async (req, res) => {
 
 app.post("/api/quick-request", async (req, res) => {
   const b = req.body || {};
-  const name = String(b.name || "").trim(), phone = String(b.phone || "").trim(), address = String(b.address || "").trim(), message = String(b.message || "").trim();
-  if (!name || !phone || !address || !message) return res.status(400).json({ok:false,error:"Исм, телефон, манзил ва сўров матнини тўлдиринг."});
-  if (name.length>120 || phone.length>40 || address.length>500 || message.length>1500) return res.status(400).json({ok:false,error:"Маълумот ҳажми меъёрдан ошди."});
-  const request = { id:`EA-Q-${Date.now()}`, requestType:"quick", name, phone, address, requestMessage:message, voiceLanguage:String(b.language||"auto").slice(0,12), items:[], subtotal:0, delivery:0, total:0, status:"Сўров келди", createdAt:new Date().toISOString(), comment:message };
-  try { await saveOrder(request); } catch(e) { console.error("QUICK_REQUEST_SAVE_FAILED:",e); return res.status(500).json({ok:false,error:"Сўров сақланмади. Қайта уриниб кўринг."}); }
-  let telegramSent = false;
-  try { await telegram("sendMessage",{chat_id:ADMIN_CHAT_ID,text:["🆕 ЭЛ АЗЫК — ЯНГИ ЁРДАМ СЎРОВИ",`🆔 ${request.id}`,`👤 ${name}`,`📞 ${phone}`,`📍 ${address}`,`📝 ${message}`,"", "⚠️ Нархни администратор тасдиқлагандан кейингина курьерга беринг."].join("\n")}); telegramSent=true; } catch(e) { console.error("QUICK_REQUEST_TELEGRAM_FAILED:",e.message); }
-  res.status(201).json({ok:true,saved:true,telegramSent,requestId:request.id});
+  const name=String(b.name||"").trim(), phone=String(b.phone||"").trim(), address=String(b.address||"").trim(), message=String(b.message||"").trim();
+  const voiceDataUrl=String(b.voiceDataUrl||"");
+  const voiceMatch=voiceDataUrl.match(/^data:audio\/(webm|ogg|mp4|mpeg|wav);base64,([A-Za-z0-9+/=]+)$/);
+  if(!name||!phone||!address||(!message&&!voiceMatch)) return res.status(400).json({ok:false,error:"Исм, телефон, манзил ва матн ёки овозли хабар керак."});
+  if(name.length>120||phone.length>40||address.length>500||message.length>1500) return res.status(400).json({ok:false,error:"Маълумот ҳажми меъёрдан ошди."});
+  let voiceUrl="";
+  if(voiceMatch){
+    const buffer=Buffer.from(voiceMatch[2],"base64");
+    if(buffer.length>5*1024*1024) return res.status(413).json({ok:false,error:"Овозли хабар 5 MB дан кичик бўлиши керак."});
+    const ext=voiceMatch[1]==="mpeg"?"mp3":voiceMatch[1];
+    const filename=`voice-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
+    try{
+      if(supabase){const {error}=await supabase.storage.from(BUCKET).upload(filename,buffer,{contentType:`audio/${voiceMatch[1]}`,upsert:false});if(error)throw error;const {data}=supabase.storage.from(BUCKET).getPublicUrl(filename);voiceUrl=data.publicUrl;}
+      else{fs.mkdirSync(UPLOAD_DIR,{recursive:true});fs.writeFileSync(path.join(UPLOAD_DIR,filename),buffer);voiceUrl=`/uploads/${filename}`;}
+    }catch(e){console.error("VOICE_UPLOAD_FAILED:",e.message);return res.status(500).json({ok:false,error:"Овозли хабарни сақлаб бўлмади."});}
+  }
+  const request={id:`EA-Q-${Date.now()}`,requestType:"quick",name,phone,address,requestMessage:message,voiceUrl,voiceMime:voiceMatch?`audio/${voiceMatch[1]}`:"",voiceLanguage:String(b.language||"auto").slice(0,12),items:[],subtotal:0,delivery:0,total:0,status:"Сўров келди",createdAt:new Date().toISOString(),comment:message||"Овозли хабар"};
+  try{await saveOrder(request);}catch(e){console.error("QUICK_REQUEST_SAVE_FAILED:",e);return res.status(500).json({ok:false,error:"Сўров сақланмади. Қайта уриниб кўринг."});}
+  const text=["🆕 ЭЛ АЗЫК — ЯНГИ ЁРДАМ СЎРОВИ",`🆔 ${request.id}`,`👤 ${name}`,`📞 ${phone}`,`📍 ${address}`,message?`📝 ${message}`:"🎙 Овозли хабар илова қилинди.","","⚠️ Администратор тасдиқлагандан кейингина курьерга беринг."].join("\n");
+  let telegramSent=false;
+  try{await telegram("sendMessage",{chat_id:ADMIN_CHAT_ID,text});telegramSent=true;
+    if(voiceMatch){const form=new FormData();form.append("chat_id",ADMIN_CHAT_ID);form.append("caption",`🎙 ${request.id} · ${name} · ${phone}`);form.append("voice",new Blob([Buffer.from(voiceMatch[2],"base64")],{type:`audio/${voiceMatch[1]}`}),`request.${voiceMatch[1]==="mpeg"?"mp3":voiceMatch[1]}`);const tgMethod=voiceMatch[1]==="webm"?"sendAudio":"sendVoice";const rr=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${tgMethod}`,{method:"POST",body:form});const jj=await rr.json();if(!rr.ok||!jj.ok)throw new Error(jj.description||"Telegram voice error");}
+  }catch(e){console.error("QUICK_REQUEST_TELEGRAM_FAILED:",e.message);}
+  res.status(201).json({ok:true,saved:true,telegramSent,requestId:request.id,voiceUrl});
 });
 app.post("/api/admin/quick-request-confirm", requireAdmin, async (req,res) => {
   const orderId=String(req.body?.orderId||"").trim(), total=Number(req.body?.total);
