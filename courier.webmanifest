@@ -1,0 +1,11 @@
+{
+  "name": "ЭЛ АЗЫК — Курьер",
+  "short_name": "ЭЛ АЗЫК Курьер",
+  "lang": "uz",
+  "start_url": "/courier",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4faf5",
+  "theme_color": "#147a45",
+  "description": "ЭЛ АЗЫК курьер буюртмаларини бошқариш дастури"
+}

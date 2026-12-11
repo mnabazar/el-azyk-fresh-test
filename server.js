@@ -197,26 +197,6 @@ async function updateOrderById(orderId, updater) {
 function cleanCourier(c) {
   return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false };
 }
-// Live anonymous storefront presence (heartbeat; no IP, phone, or address stored).
-const onlineVisitors = new Map();
-app.post("/api/visitor/ping", (req, res) => {
-  const id = String(req.body?.visitorId || "").slice(0, 80);
-  if (!/^[a-zA-Z0-9_-]{12,80}$/.test(id)) return res.status(400).json({ ok:false });
-  const page = String(req.body?.page || "Бош саҳифа").slice(0, 80);
-  const language = String(req.body?.language || "").slice(0, 12);
-  onlineVisitors.set(id, { id, page, language, lastSeen: Date.now() });
-  res.json({ ok:true });
-});
-app.get("/api/admin/online-visitors", requireAdmin, (_req, res) => {
-  const cutoff = Date.now() - 90 * 1000;
-  for (const [id, v] of onlineVisitors) if (v.lastSeen < cutoff) onlineVisitors.delete(id);
-  const visitors = [...onlineVisitors.values()].sort((a,b)=>b.lastSeen-a.lastSeen).map(v => ({
-    visitor: `Меҳмон-${v.id.slice(-4).toUpperCase()}`, page: v.page, language: v.language,
-    secondsAgo: Math.max(0, Math.floor((Date.now()-v.lastSeen)/1000))
-  }));
-  res.json({ ok:true, count:visitors.length, visitors, updatedAt:new Date().toISOString() });
-});
-
 const loginAttempts = new Map();
 app.post("/api/admin/login", (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown", now = Date.now();
@@ -250,6 +230,8 @@ app.get("/courier", (_req, res) => res.sendFile(path.join(__dirname, "courier.ht
 app.get("/courier.html", (_req, res) => res.sendFile(path.join(__dirname, "courier.html")));
 app.get("/courier.css", (_req, res) => res.sendFile(path.join(__dirname, "courier.css")));
 app.get("/courier.js", (_req, res) => res.sendFile(path.join(__dirname, "courier.js")));
+app.get("/courier.webmanifest", (_req, res) => res.type("application/manifest+json").sendFile(path.join(__dirname, "courier.webmanifest")));
+app.get("/courier-sw.js", (_req, res) => { res.setHeader("Service-Worker-Allowed", "/"); res.sendFile(path.join(__dirname, "courier-sw.js")); });
 app.use("/uploads", express.static(UPLOAD_DIR, { dotfiles: "deny", index: false, fallthrough: false }));
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "EL AZYK", storage: supabase ? "supabase" : "local-file", telegramConfigured: Boolean(BOT_TOKEN) }));
@@ -390,6 +372,22 @@ app.get("/api/courier/orders", requireCourier, async (req, res) => {
       .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, locationLat: o.locationLat ?? null, locationLng: o.locationLng ?? null, locationAccuracy: o.locationAccuracy ?? null, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "", requestMessage:o.requestMessage||"", voiceUrl:o.voiceUrl||"" }));
     res.json({ ok: true, orders });
   } catch (e) { console.error("COURIER_ORDERS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Буюртмаларни олиб бўлмади." }); }
+});
+app.get("/api/courier/summary", requireCourier, async (req, res) => {
+  try {
+    const all = await readOrders();
+    const mine = all.filter(o => String(o.courierId || "") === req.courierSession.courierId);
+    const delivered = mine.filter(o => o.status === "Етказилди");
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const today = delivered.filter(o => String(o.courierUpdatedAt || o.createdAt || o.date || "").slice(0, 10) === todayKey);
+    const settings = await readSettings();
+    const courier = (settings.couriers || []).find(c => c.id === req.courierSession.courierId);
+    res.json({ ok: true, courier: courier ? cleanCourier(courier) : null,
+      stats: { total: mine.length, active: mine.filter(o => o.status !== "Етказилди").length,
+        delivered: delivered.length, today: today.length, todayRevenue: today.reduce((n,o)=>n+Number(o.total||0),0),
+        allRevenue: delivered.reduce((n,o)=>n+Number(o.total||0),0) },
+      history: delivered.slice(0, 50).map(o => ({ id:o.id, name:o.name, total:Number(o.total||0), status:o.status, date:o.courierUpdatedAt||o.createdAt||o.date||"" })) });
+  } catch (e) { console.error("COURIER_SUMMARY_FAILED:", e.message); res.status(500).json({ok:false,error:"Статистикани олиб бўлмади."}); }
 });
 app.post("/api/courier/order-status", requireCourier, async (req, res) => {
   const orderId = String(req.body?.orderId || "").trim();

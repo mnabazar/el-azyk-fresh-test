@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#147a45"><title>ЭЛ АЗЫК — Курьер кабинети</title>
+<meta name="theme-color" content="#147a45"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="/courier.webmanifest"><title>ЭЛ АЗЫК — Курьер кабинети</title>
 <link rel="stylesheet" href="/courier.css">
 </head>
 <body>
@@ -14,7 +14,10 @@
 </section>
 <section id="ordersPanel" hidden>
 <div class="heading"><div><h1>Менинг буюртмаларим</h1><p>Фақат сизга бириктирилган буюртмалар кўринади.</p><p id="soundStatus" class="sound-status">Овоз ва хабарномаларни ёқинг.</p><button id="availabilityBtn" class="availability available">🟢 Бўшман — янги буюртма оламан</button></div><div class="head-actions"><button id="soundBtn" class="sound-btn">🔔 Овоз: ўчиқ</button><button id="notifyBtn" class="notify-btn">💬 Хабар: ўчиқ</button><button id="refreshBtn" class="secondary">Янгилаш</button></div></div>
-<div id="ordersList" class="orders"></div>
+<nav class="courier-tabs" aria-label="Курьер бўлимлари"><button class="tab active" data-tab="orders">📦 Буюртмалар</button><button class="tab" data-tab="history">🕘 Тарих</button><button class="tab" data-tab="profile">👤 Профиль</button></nav>
+<div id="ordersView"><div id="ordersList" class="orders"></div></div>
+<div id="historyView" hidden><section class="panel"><h2>Етказилган буюртмалар</h2><div id="historyList" class="history-list">Юкланмоқда...</div></section></div>
+<div id="profileView" hidden><section class="panel profile-card"><h2 id="profileName">Курьер</h2><p id="profilePhone"></p><div class="stats-grid"><div><b id="statToday">0</b><span>Бугун етказилди</span></div><div><b id="statActive">0</b><span>Фаол буюртма</span></div><div><b id="statTodayMoney">0</b><span>Бугунги савдо (сом)</span></div><div><b id="statAll">0</b><span>Жами етказилди</span></div></div></section></div>
 </section>
 </main>
 <script src="/courier.js"></script>
