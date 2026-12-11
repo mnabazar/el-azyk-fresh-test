@@ -35,7 +35,7 @@ function readJson(file, fallback) {
 }
 function localOrders() { return readJson(ORDERS_FILE, []); }
 function localProducts() { return readJson(PRODUCTS_FILE, []); }
-function localSettings() { return readJson(SETTINGS_FILE, { freeFrom: 3000, fee: 150, newArrivalDays: 2, newArrivalCount: 3, newArrivalInterval: 5, newArrivalSize: "large" }); }
+function localSettings() { return readJson(SETTINGS_FILE, { freeFrom: 3000, fee: 150, newArrivalDays: 2, newArrivalCount: 3, newArrivalInterval: 5, newArrivalSize: "large", loyaltyPercent: 2 }); }
 function writeLocal(file, value) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const tmp = file + ".tmp";
@@ -58,7 +58,7 @@ async function readSettings() {
   if (!supabase) return localSettings();
   const { data, error } = await supabase.from("settings").select("data").eq("id", 1).maybeSingle();
   if (error) throw error;
-  return data?.data || { freeFrom: 3000, fee: 150, newArrivalDays: 2, newArrivalCount: 3, newArrivalInterval: 5, newArrivalSize: "large" };
+  return data?.data || { freeFrom: 3000, fee: 150, newArrivalDays: 2, newArrivalCount: 3, newArrivalInterval: 5, newArrivalSize: "large", loyaltyPercent: 2 };
 }
 async function writeProducts(products) {
   if (!supabase) return writeLocal(PRODUCTS_FILE, products);
@@ -275,11 +275,12 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const shopMapUrl = String(s.shopMapUrl || "").trim().slice(0,1000);
   const shopGallery = Array.isArray(s.shopGallery) ? s.shopGallery.filter(x => typeof x === "string" && /^https?:\/\//i.test(x)).slice(0,12) : [];
   const shopVideoUrl = String(s.shopVideoUrl || "").trim().slice(0,1000);
+  const loyaltyPercent = Math.max(0, Math.min(20, Number(s.loyaltyPercent) || 0));
   if (shopVideoUrl && !/^https?:\/\//i.test(shopVideoUrl)) return res.status(400).json({ok:false,error:"Видео ҳаволаси нотўғри."});
   const validTime = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
   if (!validTime(shopOpenTime) || !validTime(shopCloseTime)) return res.status(400).json({ ok:false, error:"Иш вақти нотўғри киритилган." });
   if (shopMapUrl && !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(shopMapUrl)) return res.status(400).json({ ok:false, error:"Google Maps ҳаволаси нотўғри." });
-  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, newArrivalProductIds, adEnabled, adTitle, adText, adImage, adButton, adLink, shopOpenTime, shopCloseTime, shopClosed, shopAddress, shopMapUrl, shopGallery, shopVideoUrl }); res.json({ ok: true }); }
+  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, newArrivalProductIds, adEnabled, adTitle, adText, adImage, adButton, adLink, shopOpenTime, shopCloseTime, shopClosed, shopAddress, shopMapUrl, shopGallery, shopVideoUrl, loyaltyPercent }); res.json({ ok: true }); }
   catch (e) { console.error("SETTINGS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламалар сақланмади." }); }
 });
 app.post("/api/products", requireAdmin, async (req, res) => {
@@ -474,10 +475,21 @@ app.post("/api/order-status", requireAdmin, async (req, res) => {
       });
       if (restore.size) await writeProducts(restoredProducts);
     }
-    const updated = await updateOrderById(orderId, order => ({ ...order, status, ...(status === "Бекор қилинди" ? { stockRestored: true } : {}) }));
+    const updated = await updateOrderById(orderId, order => ({ ...order, status, ...(status === "Бекор қилинди" ? { stockRestored: true } : {}), ...(status === "Етказилди" && !order.loyaltyAwarded ? { loyaltyAwarded: true, loyaltyPoints: Math.floor((Number(order.subtotal || order.total) || 0) * Math.max(0, Math.min(20, Number(order.loyaltyPercentAtOrder ?? 2))) / 100), loyaltyAwardedAt: new Date().toISOString() } : {}) }));
     if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
     return res.json({ ok: true, status, stockRestored: status === "Бекор қилинди" });
   } catch (e) { console.error("ORDER_STATUS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
+});
+
+app.get("/api/loyalty", async (req, res) => {
+  const phone = String(req.query.phone || "").replace(/\D/g, "");
+  if (phone.length < 7) return res.status(400).json({ ok:false, error:"Телефон рақамини тўлиқ киритинг." });
+  try {
+    const all = await readOrders();
+    const mine = all.filter(o => String(o.phone || "").replace(/\D/g, "") === phone && o.status === "Етказилди" && o.loyaltyAwarded);
+    const points = mine.reduce((sum,o)=>sum + Math.max(0, Number(o.loyaltyPoints)||0), 0);
+    res.json({ ok:true, points, orders:mine.length, history:mine.slice(0,20).map(o=>({id:o.id, points:Number(o.loyaltyPoints)||0, date:o.loyaltyAwardedAt||o.createdAt||o.date||""})) });
+  } catch(e) { console.error("LOYALTY_READ_FAILED:",e.message); res.status(500).json({ok:false,error:"Бонус маълумотини олиб бўлмади."}); }
 });
 
 app.post("/api/order", async (req, res) => {
@@ -521,7 +533,7 @@ app.post("/api/order", async (req, res) => {
     const activeCouriers = Array.isArray(settings.couriers) ? settings.couriers.filter(c => c.active !== false && c.available !== false) : [];
     autoCourier = activeCouriers.find(c => c.id === settings.primaryCourierId) || activeCouriers[0] || null;
   } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
-  const order = { ...b, id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
+  const order = { ...b, loyaltyPercentAtOrder: Math.max(0, Math.min(20, Number((await readSettings()).loyaltyPercent ?? 2))), id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
   try { await saveOrder(order); }
   catch (e) {
     console.error("ORDER_SAVE_FAILED:", e);

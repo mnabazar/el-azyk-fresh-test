@@ -735,3 +735,5 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
   .new-arrival-visual{height:122px!important}
 }
 .stock-qty{font-weight:800;color:#167a43;white-space:nowrap}.stock-qty.stock-low{color:#b45309;background:#fff7e6;border-radius:8px;padding:6px 8px}.admin-item .stock-qty{font-size:12px}.add-btn:disabled{opacity:.55;cursor:not-allowed;background:#e8eeea;color:#748078}
+/* Customer loyalty balance */
+.loyalty-box{margin-top:18px;padding:16px;border:1px solid #dcebdd;border-radius:16px;background:#f5fbf5}.loyalty-box>b{display:block;margin-bottom:10px;color:#176b36}.loyalty-box form{display:flex;gap:8px;flex-wrap:wrap}.loyalty-box input{flex:1;min-width:180px}.loyalty-box .track-result{margin-top:12px}.loyalty-box h2{color:#16813b;margin:6px 0}
