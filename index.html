@@ -23,8 +23,19 @@
   <h2 data-quick-title>Сизга қандай ёрдам бера оламан?</h2>
   <form id="quickRequestForm">
     <div class="quick-message-row"><textarea id="quickMessage" name="message" rows="1" maxlength="1500" placeholder="Нима кераклигини ёзинг ёки овоз билан айтинг..."></textarea><button type="button" id="quickMic" class="quick-mic" aria-label="Овоз билан айтиш">🎙️</button><button type="submit" class="quick-send" aria-label="Юбориш">➤</button></div>
-    <div class="quick-contact-row"><input name="name" maxlength="120" placeholder="Исмингиз" required><input name="phone" maxlength="40" type="tel" placeholder="Телефон рақами" required><input name="address" maxlength="500" placeholder="Етказиш манзили" required></div>
-    <p id="quickVoiceStatus" class="quick-hint">Матн ёзинг ёки микрофонни босиб гапиринг. Сўров администраторга юборилади.</p>
+    <p id="quickVoiceStatus" class="quick-hint">Матн ёзинг ёки микрофонни босиб гапиринг. Юборишда исм, телефон ва манзилни киритасиз.</p>
+    <div id="quickContactModal" class="quick-modal" hidden>
+      <div class="quick-modal-backdrop" data-close-quick-modal></div>
+      <section class="quick-modal-card" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
+        <button type="button" class="quick-modal-close" data-close-quick-modal aria-label="Ёпиш">×</button>
+        <div class="quick-modal-icon">♙</div>
+        <h3 id="quickModalTitle">Буюртмани юбориш учун маълумотларингизни киритинг</h3>
+        <input name="name" maxlength="120" placeholder="Исмингиз" autocomplete="name">
+        <input name="phone" maxlength="40" type="tel" placeholder="Телефон рақами" autocomplete="tel">
+        <input name="address" maxlength="500" placeholder="Етказиш манзили" autocomplete="street-address">
+        <button type="submit" class="quick-modal-submit">➤ Юбориш</button>
+      </section>
+    </div>
   </form>
 </section>
 
