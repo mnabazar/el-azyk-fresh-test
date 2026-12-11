@@ -132,7 +132,7 @@ document.querySelectorAll("[data-mobile-nav]").forEach(button=>button.addEventLi
   document.querySelectorAll("[data-mobile-nav]").forEach(item=>item.classList.toggle("active",item===button));
   if(action==="home"){window.scrollTo({top:0,behavior:"smooth"});}
   if(action==="catalog")$("#catalog").scrollIntoView({behavior:"smooth",block:"start"});
-  if(action==="favorites")$("#favoritesSection").scrollIntoView({behavior:"smooth",block:"start"});
+  if(action==="favorites"){showOnlyFavorites=true;showOnlyPromos=false;renderProducts();$("#catalog").scrollIntoView({behavior:"smooth",block:"start"});}
   if(action==="cart")showOverlay("cartOverlay");
   if(action==="orders")$("#trackPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }));

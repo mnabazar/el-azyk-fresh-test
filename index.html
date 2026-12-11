@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#147a45">
 <title>ЭЛ АЗЫК — Онлайн магазин</title>
-<link rel="stylesheet" href="style.css?v=20261210b">
+<link rel="stylesheet" href="style.css?v=20261211-mobile1">
 </head>
 <body>
 <header class="topbar" id="top">
@@ -36,14 +36,14 @@
     <div><span class="benefit-icon">⚡</span> <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
   </div>
 
-  <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
+  <section class="mobile-discovery" aria-label="Маҳсулот қидириш ва категориялар"><input id="search" type="search" placeholder="Товар издөө..." data-i18n-placeholder="search"><nav id="categories" class="categories"></nav></section>
   <section class="ad-banner" id="adBanner" aria-label="Реклама баннери"></section>
-  <section class="catalog-section" id="favoritesSection"><div class="section-head"><div><span class="eyebrow">СИЗ УЧУН</span><h2>Севимли маҳсулотлар <span class="heart-title">♥</span></h2></div><button class="category" id="showAllProducts">Барча маҳсулотлар</button></div><div id="favorites" class="products"><p class="empty">Ҳозирча севимли маҳсулот йўқ.</p></div></section>
+  <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
+  <section class="catalog-section" id="favoritesSection" hidden><div class="section-head"><div><span class="eyebrow">СИЗ УЧУН</span><h2>Севимли маҳсулотлар <span class="heart-title">♥</span></h2></div><button class="category" id="showAllProducts">Барча маҳсулотлар</button></div><div id="favorites" class="products"><p class="empty">Ҳозирча севимли маҳсулот йўқ.</p></div></section>
   <section class="catalog-section" id="catalog">
     <div class="section-head"><div><span class="eyebrow" data-i18n="catalogLabel">БИЗДИН ТОВАРЛАР</span><h2 data-i18n="catalog">Каталог</h2></div>
-      <input id="search" type="search" placeholder="Товар издөө..." data-i18n-placeholder="search">
     </div>
-    <nav id="categories" class="categories"></nav><div class="catalog-tools"><button class="category" id="showFavorites">♥ Севимлилар</button><button class="category" id="showPromos">％ Акциялар</button></div>
+    <div class="catalog-tools"><button class="category" id="showFavorites">♥ Севимлилар</button><button class="category" id="showPromos">％ Акциялар</button></div>
     <div id="products" class="products"></div>
   </section>
 <section class="track-panel" id="trackPanel"><div><span class="eyebrow">БУЮРТМАНГИЗ ҚАЕРДА?</span><h2>Буюртмани кузатиш</h2><p>Буюртма рақами ва телефон рақамингизни киритинг.</p></div><form id="trackForm"><input name="orderId" placeholder="EA-..." required><input name="phone" placeholder="Телефон рақами" required><button class="primary-btn" type="submit">Текшириш</button></form><div id="trackResult" aria-live="polite"></div></section>
@@ -152,5 +152,5 @@
   <button type="button" class="bottom-nav-item" data-mobile-nav="orders" aria-label="Буюртмалар"><span>📦</span><small data-i18n="navOrders">Буюртма</small></button>
 </nav>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=20261210c"></script>
+<script src="app.js?v=20261211-mobile1"></script>
 </body></html>

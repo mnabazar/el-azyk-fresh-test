@@ -637,3 +637,50 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 .shop-info{display:grid;gap:7px;margin:14px auto;color:#315b48;font-size:14px;line-height:1.5}.shop-info a{color:#078b45;font-weight:700;text-decoration:none}.shop-info a:hover{text-decoration:underline}
 
 .shop-gallery{display:flex;gap:10px;overflow:auto;margin-top:12px}.shop-gallery img{width:140px;height:100px;object-fit:cover;border-radius:12px;background:#f3f6f3}.shop-video{margin-top:10px}.admin-tabs{flex-wrap:wrap}.admin-tabs .tab{flex:1 1 28%;min-width:105px}
+
+/* EL AZYK mobile compact layout v1 */
+.mobile-discovery{max-width:1320px;margin:18px auto 12px;padding:0 20px}
+.mobile-discovery>input{display:block;width:100%;height:52px;padding:0 18px;border:1px solid #dfe9e2;border-radius:17px;background:#fff;outline-color:var(--green);font-size:16px}
+.mobile-discovery .categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:14px 0 0;padding:0;overflow:visible}
+.mobile-discovery .category{min-width:0;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border-radius:17px;white-space:normal;text-align:center;font-size:12px;font-weight:800;line-height:1.15}
+.mobile-discovery .category .category-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#eef8f1;font-size:25px;line-height:1}
+.mobile-discovery .category.active{border:2px solid #0aa344;background:#effaf2;color:#087b37}
+.mobile-discovery .category.active .category-icon{background:#dff5e6}
+#favoritesSection[hidden]{display:none!important}
+@media(max-width:600px){
+ body{background:#fff}
+ .topbar{height:70px;padding:0 12px;gap:7px}
+ .brand{gap:8px;font-size:17px;white-space:nowrap}
+ .brand-mark{width:42px;height:42px;border-radius:50%;font-size:24px}
+ .brand small{font-size:7px;letter-spacing:1.4px}
+ .header-actions{gap:5px}
+ .header-actions select{max-width:112px;height:42px;padding:7px 8px;font-size:11px;border-radius:14px}
+ .icon-btn,.admin-link{padding:9px 10px;border-radius:14px;font-size:14px}
+ .hero,.benefits{display:none!important}
+ .mobile-discovery{margin:12px 12px 14px;padding:0}
+ .mobile-discovery>input{height:48px;border-radius:15px;font-size:15px;padding:0 15px}
+ .mobile-discovery .categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:12px}
+ .mobile-discovery .category{height:88px;min-height:88px;padding:5px 2px;border-radius:13px;font-size:10px;gap:5px;box-shadow:0 3px 10px #174e2908}
+ .mobile-discovery .category .category-icon{width:36px;height:36px;font-size:22px;border-radius:50%}
+ .ad-banner{margin:12px 12px 18px!important;border-radius:17px!important;overflow:hidden}
+ .new-arrivals-section{margin:16px 12px 20px;padding:0}
+ .new-arrivals-heading h2{font-size:20px}
+ .catalog-section{padding:0 12px 34px}
+ .section-head{margin-bottom:12px;align-items:center}
+ .section-head h2{font-size:25px;margin:4px 0}
+ .catalog-tools{margin:0 0 12px;gap:7px}
+ .catalog-tools .category{padding:8px 12px;font-size:11px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mobile-bottom-nav{height:68px}
+}
+@media(max-width:370px){
+ .brand{font-size:15px}.header-actions select{max-width:94px}
+ .mobile-discovery .category{font-size:9px;height:82px;min-height:82px}
+ .mobile-discovery .category .category-icon{width:32px;height:32px;font-size:20px}
+}
+@media(max-width:600px){
+ .mobile-discovery #categories.categories{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;margin:12px 0 0!important;padding:0!important;overflow:visible!important}
+ .mobile-discovery #categories .category{min-width:0!important;min-height:88px!important;height:88px!important;padding:5px 2px!important;border-radius:13px!important;font-size:10px!important;gap:5px!important;white-space:normal!important}
+ .mobile-discovery #categories .category .category-icon{width:36px!important;height:36px!important;font-size:22px!important}
+}
+@media(max-width:370px){.mobile-discovery #categories .category{min-height:82px!important;height:82px!important;font-size:9px!important}.mobile-discovery #categories .category .category-icon{width:32px!important;height:32px!important;font-size:20px!important}}
