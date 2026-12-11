@@ -3,3 +3,4 @@
 
 .availability{margin-top:8px;background:#16834a;color:#fff}.availability.busy{background:#b84b3d}.notify-btn{background:#2474b9;color:#fff}.sound-btn.off,.notify-btn.off{background:#e8edf0;color:#45545c}
 @media(max-width:600px){.head-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.head-actions #refreshBtn{grid-column:1/-1}.availability{width:100%}}
+.courier-item{display:flex;align-items:center;gap:10px;margin:8px 0;padding:7px;background:#f5faf6;border-radius:10px}.courier-item img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid #e2eee5;padding:3px}

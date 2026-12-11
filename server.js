@@ -122,7 +122,7 @@ async function telegram(method, payload = {}) {
 }
 function formatOrder(o) {
   const lines = o.items.map((x, i) => `${i + 1}. ${x.name} × ${x.qty} = ${Number(x.price || 0) * Number(x.qty || 0)} сом`);
-  return ["🛒 ЯҢЫ ЗАКАЗ — ЭЛ АЗЫК", `🆔 ${o.id}`, `👤 Аты: ${o.name}`, `📞 Телефон: ${o.phone}`, `📍 Дарек: ${o.address}`, "", ...lines, "", `🚚 Жеткирүү: ${Number(o.delivery || 0)} сом`, `💰 ЖАЛПЫ: ${Number(o.total || 0)} сом`, `💱 Валюта: ${o.currency || "KGS"}`, o.comment ? `📝 Кошумча: ${o.comment}` : ""].filter(Boolean).join("\n");
+  return ["🛒 ЯҢЫ ЗАКАЗ — ЭЛ АЗЫК", `🆔 ${o.id}`, `👤 Аты: ${o.name}`, `📞 Телефон: ${o.phone}`, `📍 Дарек: ${o.address}`, "", ...o.items.map((x,i)=>`${i+1}. ${x.name} × ${x.qty} = ${Number(x.price||0)*Number(x.qty||0)} сом${x.image?`\n🖼 ${x.image}`:""}`), "", `🚚 Жеткирүү: ${Number(o.delivery || 0)} сом`, `💰 ЖАЛПЫ: ${Number(o.total || 0)} сом`, `💱 Валюта: ${o.currency || "KGS"}`, o.comment ? `📝 Кошумча: ${o.comment}` : ""].filter(Boolean).join("\n");
 }
 function safeEqual(a, b) {
   const aa = Buffer.from(String(a)), bb = Buffer.from(String(b));
@@ -439,7 +439,7 @@ app.get("/api/order-status", async (req, res) => {
     const all = await readOrders();
     const order = all.find(o => String(o.id || "") === orderId && String(o.phone || "").replace(/\D/g, "") === phone);
     if (!order) return res.status(404).json({ ok: false, error: "Буюртма топилмади. Рақам ва телефонни текширинг." });
-    return res.json({ ok: true, orderId: order.id, status: order.status || "Қабул қилинди", createdAt: order.createdAt || order.date || "" });
+    return res.json({ ok: true, orderId: order.id, status: order.status || "Қабул қилинди", createdAt: order.createdAt || order.date || "", items: (order.items||[]).map(x=>({name:String(x.name||""),qty:Number(x.qty)||0,image:String(x.image||"").slice(0,2000)})) });
   } catch (e) { console.error("ORDER_TRACK_FAILED:", e.message); return res.status(500).json({ ok: false, error: "Ҳозир текшириб бўлмади." }); }
 });
 app.post("/api/order-status", requireAdmin, async (req, res) => {

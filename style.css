@@ -623,3 +623,13 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 .new-arrival-visual{height:270px!important;min-height:270px!important;overflow:visible!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .new-arrival-visual img{width:125%!important;height:125%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center!important;transform:scale(1.08);transform-origin:center center}
 @media(max-width:600px){.new-arrival-visual{height:190px!important;min-height:190px!important}.new-arrival-visual img{width:125%!important;height:125%!important;transform:scale(1.05)}}
+
+/* Order tracking and product thumbnails */
+.track-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px 0;}
+.track-steps span{font-size:12px;text-align:center;padding:9px 5px;border-radius:12px;background:#eef3ef;color:#82918a;border:1px solid #e0e9e2;}
+.track-steps span.done{background:#e5f7eb;color:#08783d;border-color:#bce8ca;font-weight:700;}
+.track-items{display:grid;gap:8px;margin:14px 0;}
+.track-item,.admin-order-item{display:flex;align-items:center;gap:10px;}
+.track-item img,.admin-order-item img{width:48px;height:48px;object-fit:contain;background:#fff;border:1px solid #e5eee8;border-radius:10px;padding:3px;}
+.admin-order-item{display:inline-flex;margin:5px 10px 5px 0;font-size:13px;}
+@media(max-width:520px){.track-steps{grid-template-columns:repeat(2,minmax(0,1fr));}.track-steps span{font-size:11px}}
