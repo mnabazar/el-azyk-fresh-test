@@ -494,6 +494,24 @@ app.get("/api/loyalty", async (req, res) => {
   } catch(e) { console.error("LOYALTY_READ_FAILED:",e.message); res.status(500).json({ok:false,error:"Бонус маълумотини олиб бўлмади."}); }
 });
 
+app.post("/api/quick-request", async (req, res) => {
+  const b = req.body || {};
+  const name = String(b.name || "").trim(), phone = String(b.phone || "").trim(), address = String(b.address || "").trim(), message = String(b.message || "").trim();
+  if (!name || !phone || !address || !message) return res.status(400).json({ok:false,error:"Исм, телефон, манзил ва сўров матнини тўлдиринг."});
+  if (name.length>120 || phone.length>40 || address.length>500 || message.length>1500) return res.status(400).json({ok:false,error:"Маълумот ҳажми меъёрдан ошди."});
+  const request = { id:`EA-Q-${Date.now()}`, requestType:"quick", name, phone, address, requestMessage:message, voiceLanguage:String(b.language||"auto").slice(0,12), items:[], subtotal:0, delivery:0, total:0, status:"Сўров келди", createdAt:new Date().toISOString(), comment:message };
+  try { await saveOrder(request); } catch(e) { console.error("QUICK_REQUEST_SAVE_FAILED:",e); return res.status(500).json({ok:false,error:"Сўров сақланмади. Қайта уриниб кўринг."}); }
+  let telegramSent = false;
+  try { await telegram("sendMessage",{chat_id:ADMIN_CHAT_ID,text:["🆕 ЭЛ АЗЫК — ЯНГИ ЁРДАМ СЎРОВИ",`🆔 ${request.id}`,`👤 ${name}`,`📞 ${phone}`,`📍 ${address}`,`📝 ${message}`,"", "⚠️ Нархни администратор тасдиқлагандан кейингина курьерга беринг."].join("\n")}); telegramSent=true; } catch(e) { console.error("QUICK_REQUEST_TELEGRAM_FAILED:",e.message); }
+  res.status(201).json({ok:true,saved:true,telegramSent,requestId:request.id});
+});
+app.post("/api/admin/quick-request-confirm", requireAdmin, async (req,res) => {
+  const orderId=String(req.body?.orderId||"").trim(), total=Number(req.body?.total);
+  if(!orderId || !Number.isFinite(total) || total<0 || total>10000000) return res.status(400).json({ok:false,error:"Тўғри буюртма рақами ва нарх киритинг."});
+  try { const updated=await updateOrderById(orderId,o=>o.requestType==="quick"&&o.status==="Сўров келди"?{...o,total,subtotal:total,status:"Қабул қилинди",confirmedAt:new Date().toISOString()}:null); if(!updated)return res.status(409).json({ok:false,error:"Сўров топилмади ёки аввал тасдиқланган."}); res.json({ok:true,order:updated}); }
+  catch(e){console.error("QUICK_REQUEST_CONFIRM_FAILED:",e.message);res.status(500).json({ok:false,error:"Тасдиқлаш сақланмади."});}
+});
+
 app.post("/api/order", async (req, res) => {
   const b = req.body || {};
   if (!b.name || !b.phone || !b.address || !Array.isArray(b.items) || !b.items.length)

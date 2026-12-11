@@ -19,6 +19,15 @@
   </div>
 </header>
 
+<section class="quick-help" aria-label="Тезкор буюртма">
+  <h2 data-quick-title>Сизга қандай ёрдам бера оламан?</h2>
+  <form id="quickRequestForm">
+    <div class="quick-message-row"><textarea id="quickMessage" name="message" rows="1" maxlength="1500" required placeholder="Нима кераклигини ёзинг ёки овоз билан айтинг..."></textarea><button type="button" id="quickMic" class="quick-mic" aria-label="Овоз билан айтиш">🎙️</button><button type="submit" class="quick-send" aria-label="Юбориш">➤</button></div>
+    <div class="quick-contact-row"><input name="name" maxlength="120" placeholder="Исмингиз" required><input name="phone" maxlength="40" type="tel" placeholder="Телефон рақами" required><input name="address" maxlength="500" placeholder="Етказиш манзили" required></div>
+    <p id="quickVoiceStatus" class="quick-hint">Матн ёзинг ёки микрофонни босиб гапиринг. Сўров администраторга юборилади.</p>
+  </form>
+</section>
+
 <section class="hero">
   <div class="hero-copy">
     <span class="eyebrow" data-i18n="fresh">КҮНДӨЛҮК ЖАҢЫ ЖАНА САПАТТУУ</span>
