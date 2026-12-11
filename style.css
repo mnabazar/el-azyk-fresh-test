@@ -734,3 +734,4 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
   .new-arrival-spotlight{grid-template-columns:minmax(0, .72fr) minmax(0, 1.28fr)!important;gap:7px!important;padding:9px!important}
   .new-arrival-visual{height:122px!important}
 }
+.stock-qty{font-weight:800;color:#167a43;white-space:nowrap}.stock-qty.stock-low{color:#b45309;background:#fff7e6;border-radius:8px;padding:6px 8px}.admin-item .stock-qty{font-size:12px}.add-btn:disabled{opacity:.55;cursor:not-allowed;background:#e8eeea;color:#748078}

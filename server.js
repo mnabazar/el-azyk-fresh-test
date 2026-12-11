@@ -455,13 +455,29 @@ app.get("/api/order-status", async (req, res) => {
 });
 app.post("/api/order-status", requireAdmin, async (req, res) => {
   const { orderId, status } = req.body || {};
-  const allowed = ["Қабул қилинди", "Тайёрланмоқда", "Курьерда", "Етказилди"];
+  const allowed = ["Қабул қилинди", "Тайёрланмоқда", "Курьерда", "Етказилди", "Бекор қилинди"];
   if (!orderId || !allowed.includes(status)) return res.status(400).json({ ok: false, error: "Ҳолат нотўғри." });
   try {
-    const updated = await updateOrderById(orderId, order => ({ ...order, status }));
+    const currentOrders = await readOrders();
+    const currentOrder = currentOrders.find(o => String(o.id) === String(orderId));
+    if (!currentOrder) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
+    if (status === "Бекор қилинди" && !currentOrder.stockRestored) {
+      const allProducts = await readProducts();
+      const restore = new Map();
+      for (const item of (currentOrder.items || [])) {
+        const pid = String(item.productId || "");
+        if (pid) restore.set(pid, (restore.get(pid) || 0) + Math.max(0, Math.floor(Number(item.qty) || 0)));
+      }
+      const restoredProducts = allProducts.map(p => {
+        const qty = restore.get(String(p.id)) || 0;
+        return qty && Number.isFinite(Number(p.stock)) ? { ...p, stock: Math.min(1000000, Number(p.stock) + qty) } : p;
+      });
+      if (restore.size) await writeProducts(restoredProducts);
+    }
+    const updated = await updateOrderById(orderId, order => ({ ...order, status, ...(status === "Бекор қилинди" ? { stockRestored: true } : {}) }));
     if (!updated) return res.status(404).json({ ok: false, error: "Буюртма топилмади." });
-    return res.json({ ok: true, status });
-  } catch (e) { console.error("ORDER_STATUS_SAVE_FAILED:", e.message); return res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
+    return res.json({ ok: true, status, stockRestored: status === "Бекор қилинди" });
+  } catch (e) { console.error("ORDER_STATUS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
 });
 
 app.post("/api/order", async (req, res) => {
@@ -474,6 +490,31 @@ app.post("/api/order", async (req, res) => {
   b.paymentMethod = "cash";
   if (String(b.name).length > 120 || String(b.phone).length > 40 || String(b.address).length > 500 || String(b.comment || "").length > 1000 || b.items.length > 100)
     return res.status(400).json({ ok: false, error: "Буюртма маълумотлари меъёрдан ошди." });
+  // Омбор қолдиғини серверда текшириш ва буюртма қабул қилинганда камайтириш.
+  let productsBefore = null;
+  let productsAfter = null;
+  try {
+    productsBefore = await readProducts();
+    const requested = new Map();
+    for (const item of b.items) {
+      const pid = String(item.productId || "");
+      if (pid) requested.set(pid, (requested.get(pid) || 0) + Math.max(0, Math.floor(Number(item.qty) || 0)));
+    }
+    for (const [pid, qty] of requested) {
+      const product = productsBefore.find(p => String(p.id) === pid);
+      if (!product) return res.status(409).json({ ok: false, error: "Буюртмадаги товар топилмади. Саҳифани янгилаб қайта урининг." });
+      if (Number.isFinite(Number(product.stock)) && Number(product.stock) < qty)
+        return res.status(409).json({ ok: false, error: `${product.name?.uz || product.name?.ky || product.name || "Товар"}: омборда етарли қолдиқ йўқ. Қолдиқ: ${product.stock} дона.` });
+    }
+    productsAfter = productsBefore.map(p => {
+      const qty = requested.get(String(p.id)) || 0;
+      return qty && Number.isFinite(Number(p.stock)) ? { ...p, stock: Math.max(0, Number(p.stock) - qty) } : p;
+    });
+    if (requested.size) await writeProducts(productsAfter);
+  } catch (e) {
+    console.error("STOCK_CHECK_FAILED:", e.message);
+    return res.status(500).json({ ok: false, error: "Омбор қолдиғини текшириб бўлмади. Кейинроқ қайта урининг." });
+  }
   let autoCourier = null;
   try {
     const settings = await readSettings();
@@ -482,7 +523,11 @@ app.post("/api/order", async (req, res) => {
   } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
   const order = { ...b, id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
   try { await saveOrder(order); }
-  catch (e) { console.error("ORDER_SAVE_FAILED:", e); return res.status(500).json({ ok: false, error: "Буюртма сақланмади." }); }
+  catch (e) {
+    console.error("ORDER_SAVE_FAILED:", e);
+    if (productsBefore && productsAfter) { try { await writeProducts(productsBefore); } catch (restoreError) { console.error("STOCK_ROLLBACK_FAILED:", restoreError.message); } }
+    return res.status(500).json({ ok: false, error: "Буюртма сақланмади." });
+  }
   try {
     await telegram("sendMessage", { chat_id: ADMIN_CHAT_ID, text: formatOrder(order) });
     res.status(201).json({ ok: true, saved: true, telegramSent: true, orderId: order.id });
