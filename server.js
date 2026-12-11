@@ -451,7 +451,13 @@ app.get("/api/order-status", async (req, res) => {
     const all = await readOrders();
     const order = all.find(o => String(o.id || "") === orderId && String(o.phone || "").replace(/\D/g, "") === phone);
     if (!order) return res.status(404).json({ ok: false, error: "Буюртма топилмади. Рақам ва телефонни текширинг." });
-    return res.json({ ok: true, orderId: order.id, status: order.status || "Қабул қилинди", createdAt: order.createdAt || order.date || "", items: (order.items||[]).map(x=>({name:String(x.name||""),qty:Number(x.qty)||0,image:String(x.image||"").slice(0,2000)})) });
+    let courier = null;
+    if (order.courierId) {
+      const settings = await readSettings();
+      const found = (settings.couriers || []).find(c => String(c.id) === String(order.courierId));
+      if (found && found.active !== false) courier = { name: String(found.name || order.courierName || ""), phone: String(found.phone || "") };
+    }
+    return res.json({ ok: true, orderId: order.id, status: order.status || "Қабул қилинди", createdAt: order.createdAt || order.date || "", courier, items: (order.items||[]).map(x=>({name:String(x.name||""),qty:Number(x.qty)||0,image:String(x.image||"").slice(0,2000)})) });
   } catch (e) { console.error("ORDER_TRACK_FAILED:", e.message); return res.status(500).json({ ok: false, error: "Ҳозир текшириб бўлмади." }); }
 });
 app.post("/api/order-status", requireAdmin, async (req, res) => {
