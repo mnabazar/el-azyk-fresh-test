@@ -49,7 +49,7 @@
 <section class="track-panel" id="trackPanel"><div><span class="eyebrow">БУЮРТМАНГИЗ ҚАЕРДА?</span><h2>Буюртмани кузатиш</h2><p>Буюртма рақами ва телефон рақамингизни киритинг.</p></div><form id="trackForm"><input name="orderId" placeholder="EA-..." required><input name="phone" placeholder="Телефон рақами" required><button class="primary-btn" type="submit">Текшириш</button></form><div id="trackResult" aria-live="polite"></div></section>
 </main>
 
-<footer><div class="brand footer-brand"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><small>© 2026 ЭЛ АЗЫК</small></footer>
+<footer><div class="brand footer-brand"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><div id="shopInfo" class="shop-info" aria-live="polite"></div><small>© 2026 ЭЛ АЗЫК</small></footer>
 
 <div class="overlay" id="cartOverlay">
   <aside class="drawer">
@@ -121,6 +121,12 @@
       <label><span>Ёки расм URL манзили</span><input id="adImage" placeholder="https://..."></label>
       <label><span>Тугма матни</span><input id="adButton" maxlength="50" placeholder="Ҳозир харид қилиш"></label>
       <label><span>Тугма ҳаволаси (масалан #catalog)</span><input id="adLink" maxlength="500" placeholder="#catalog"></label>
+      <div class="banner-settings-title">🏪 Магазин иш вақти ва манзили</div>
+      <label><span>Иш бошланиш вақти</span><input id="shopOpenTime" type="time" value="08:00"></label>
+      <label><span>Иш тугаш вақти</span><input id="shopCloseTime" type="time" value="22:00"></label>
+      <label class="ad-toggle"><input id="shopClosed" type="checkbox"> Бугун магазин ёпиқ</label>
+      <label><span>Магазин манзили</span><input id="shopAddress" maxlength="240" placeholder="Масалан: Қоракўл шаҳри, марказ"></label>
+      <label><span>Google Maps ҳаволаси (харитадан олинган)</span><input id="shopMapUrl" type="url" maxlength="1000" placeholder="https://maps.google.com/..."></label>
       <button id="saveSettings" class="primary-btn full" data-i18n="saveSettings">Жөндөөнү сактоо</button>
       <p class="fine-print" data-i18n="settingsNote">Баштапкы чектер мисал катары коюлган. Өзүңүздүн бааңызды киргизиңиз.</p>
     </div>
@@ -137,5 +143,5 @@
   <button type="button" class="bottom-nav-item" data-mobile-nav="orders" aria-label="Буюртмалар"><span>📦</span><small data-i18n="navOrders">Буюртма</small></button>
 </nav>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=20261210c"></script>
+<script src="app.js?v=20261211-admin-ui1"></script>
 </body></html>
