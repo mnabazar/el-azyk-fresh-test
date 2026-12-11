@@ -258,7 +258,7 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const days = Number(s.newArrivalDays ?? 2), count = Number(s.newArrivalCount ?? 3), interval = Number(s.newArrivalInterval ?? 3);
   const size = s.newArrivalSize === "normal" ? "normal" : "large";
   const newArrivalProductIds = Array.isArray(s.newArrivalProductIds) ? s.newArrivalProductIds.map(x => String(x).slice(0,100)).slice(0,2000) : null;
-  if (![1,2,3].includes(days) || ![3,5,10].includes(count) || ![3,5,10,15].includes(interval))
+  if (![1,2,3].includes(days) || ![3,5,10].includes(count) || ![3,5,8].includes(interval))
     return res.status(400).json({ ok: false, error: "Баннер созламалари нотўғри." });
   const adTitle = String(s.adTitle ?? "Акциялар ва янги таклифлар").slice(0,120);
   const adText = String(s.adText ?? "Чегирмали маҳсулотларни шу ердан топинг.").slice(0,300);
@@ -268,7 +268,15 @@ app.post("/api/settings", requireAdmin, async (req, res) => {
   const adEnabled = s.adEnabled !== false;
   if (adImage && !/^(https?:\/\/)/i.test(adImage)) return res.status(400).json({ ok: false, error: "Реклама расми URL манзили нотўғри." });
   if (adLink && !/^(https?:\/\/|#)/i.test(adLink)) return res.status(400).json({ ok: false, error: "Реклама ҳаволаси нотўғри." });
-  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, newArrivalProductIds, adEnabled, adTitle, adText, adImage, adButton, adLink }); res.json({ ok: true }); }
+  const shopOpenTime = String(s.shopOpenTime || "08:00").slice(0,5);
+  const shopCloseTime = String(s.shopCloseTime || "22:00").slice(0,5);
+  const shopClosed = s.shopClosed === true;
+  const shopAddress = String(s.shopAddress || "").trim().slice(0,240);
+  const shopMapUrl = String(s.shopMapUrl || "").trim().slice(0,1000);
+  const validTime = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+  if (!validTime(shopOpenTime) || !validTime(shopCloseTime)) return res.status(400).json({ ok:false, error:"Иш вақти нотўғри киритилган." });
+  if (shopMapUrl && !/^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(shopMapUrl)) return res.status(400).json({ ok:false, error:"Google Maps ҳаволаси нотўғри." });
+  try { const current = await readSettings(); await writeSettings({ ...current, freeFrom: Number(s.freeFrom), fee: Number(s.fee), newArrivalDays: days, newArrivalCount: count, newArrivalInterval: interval, newArrivalSize: size, newArrivalProductIds, adEnabled, adTitle, adText, adImage, adButton, adLink, shopOpenTime, shopCloseTime, shopClosed, shopAddress, shopMapUrl }); res.json({ ok: true }); }
   catch (e) { console.error("SETTINGS_SAVE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Созламалар сақланмади." }); }
 });
 app.post("/api/products", requireAdmin, async (req, res) => {
