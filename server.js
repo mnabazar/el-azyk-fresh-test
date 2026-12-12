@@ -253,7 +253,7 @@ app.get("/app.js", (_req, res) => res.sendFile(path.join(__dirname, "app.js")));
 app.get("/manifest.webmanifest", (_req, res) => { res.type("application/manifest+json").sendFile(path.join(__dirname, "manifest.webmanifest")); });
 app.get("/sw.js", (_req, res) => { res.setHeader("Service-Worker-Allowed", "/"); res.setHeader("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "sw.js")); });
 app.get("/pwa-install.js", (_req, res) => res.sendFile(path.join(__dirname, "pwa-install.js")));
-app.get("/icons/:icon", (req, res) => { if (!["icon-192.png", "icon-512.png"].includes(req.params.icon)) return res.sendStatus(404); res.sendFile(path.join(__dirname, "icons", req.params.icon)); });
+app.get("/icons/:icon", (req, res) => { if (!["icon-192.png", "icon-512.png", "el-azyk-logo.svg"].includes(req.params.icon)) return res.sendStatus(404); if (req.params.icon.endsWith(".svg")) res.type("image/svg+xml"); res.sendFile(path.join(__dirname, "icons", req.params.icon)); });
 // Courier cabinet pages and browser assets
 app.get("/courier", (_req, res) => res.sendFile(path.join(__dirname, "courier.html")));
 app.get("/courier.html", (_req, res) => res.sendFile(path.join(__dirname, "courier.html")));

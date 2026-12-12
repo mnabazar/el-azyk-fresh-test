@@ -9,11 +9,11 @@
 <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>ЭЛ АЗЫК — Онлайн магазин</title>
-<link rel="stylesheet" href="style.css?v=20261212-approved-home1">
+<link rel="stylesheet" href="style.css?v=20261212-homefix-logo2">
 </head>
 <body>
 <header class="topbar" id="top">
-  <a class="brand" href="#"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
+  <a class="brand" href="#"><img class="brand-mark brand-logo-img" src="/icons/el-azyk-logo.svg" alt="ЭЛ АЗЫК логотипи"><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
   <div class="header-actions">
     <button type="button" class="pwa-install-btn" id="pwaInstallBtn" hidden>📲 Иловани ўрнатиш</button>
     <select id="language" aria-label="Language">
@@ -42,7 +42,13 @@
 
   <div class="benefits">
     <div><span class="benefit-icon">🚚</span> <span><b data-i18n="deliveryBenefit">Ыңгайлуу жеткирүү</b><small data-i18n="deliverySub">Эшигиңизге чейин</small></span></div>
-  <details class="quick-help-drawer"><summary>🎧 Онлайн ёрдам ва тезкор буюртма</summary><section class="quick-help" aria-label="Тезкор буюртма">
+  
+
+    <div><span class="benefit-icon">🛡️</span> <span><b data-i18n="quality">Сапаттуу товарлар</b><small data-i18n="qualitySub">Күн сайын тандалган</small></span></div>
+    <div><span class="benefit-icon">⚡</span> <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
+  </div>
+
+<section class="quick-help quick-help-drawer" aria-label="Тезкор буюртма">
   <div class="quick-help-heading"><span class="quick-help-avatar" aria-hidden="true">🎧</span><div><h2 data-quick-title>Сизга нима керак? Биз сиз учун ишлаймиз!</h2><p data-quick-subtitle>Керакли маҳсулотни айтинг — биз тайёрлаб берамиз.</p></div></div>
   <div class="quick-help-actions" aria-label="Тезкор ёрдам">
     <button type="button" class="quick-action" data-quick-fill="Маҳсулотларни қидиришга ёрдам беринг">🔎<span>Маҳсулот қидириш</span></button>
@@ -67,11 +73,6 @@
     </div>
   </form>
 </section>
-</details>
-
-    <div><span class="benefit-icon">🛡️</span> <span><b data-i18n="quality">Сапаттуу товарлар</b><small data-i18n="qualitySub">Күн сайын тандалган</small></span></div>
-    <div><span class="benefit-icon">⚡</span> <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
-  </div>
 
   <section class="ad-banner" id="adBanner" aria-label="Реклама баннери"></section>
   <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
@@ -85,7 +86,7 @@
 <section class="track-panel" id="trackPanel"><div><span class="eyebrow">БУЮРТМАНГИЗ ҚАЕРДА?</span><h2>Буюртмани кузатиш</h2><p>Буюртма рақами ва телефон рақамингизни киритинг.</p></div><form id="trackForm"><input name="orderId" placeholder="EA-..." required><input name="phone" placeholder="Телефон рақами" required><button class="primary-btn" type="submit">Текшириш</button></form><div id="trackResult" aria-live="polite"></div><div class="loyalty-box"><b>🎁 Бонус балларингизни текширинг</b><form id="loyaltyForm"><input name="phone" placeholder="Телефон рақамингиз" required><button class="primary-btn" type="submit">Бонусни кўриш</button></form><div id="loyaltyResult" aria-live="polite"></div></div></section>
 </main>
 
-<footer><div class="brand footer-brand"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><small>© 2026 ЭЛ АЗЫК</small></footer>
+<footer><div class="brand footer-brand"><img class="brand-mark brand-logo-img" src="/icons/el-azyk-logo.svg" alt="ЭЛ АЗЫК логотипи"><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></div><p data-i18n="footer">Жакшы азык — жакшы күн!</p><small>© 2026 ЭЛ АЗЫК</small></footer>
 
 <div class="overlay" id="cartOverlay">
   <aside class="drawer">
