@@ -888,7 +888,7 @@ body{background:#fbfdfc;color:#15291d}
 .pwa-help-card h3{margin:0 0 10px}.pwa-help-card p{line-height:1.55;color:#53695c}.pwa-help-card button{border:0;border-radius:12px;background:#087a3c;color:#fff;padding:12px 18px;font-weight:800}
 
 /* EL AZYK: always-visible quick-help block and matching brand emblem */
-.brand-logo-img{display:block;object-fit:contain;padding:0;background:transparent!important;border-radius:50%;flex:0 0 auto}
+.brand-logo-img{display:block!important;width:48px;height:48px;min-width:48px;min-height:48px;object-fit:contain;padding:0;background:#fff!important;border-radius:50%;flex:0 0 48px;opacity:1;visibility:visible}
 .quick-help-drawer{display:block!important;max-width:1288px;margin:16px auto 18px;padding:0 16px;color:#087b35}
 .quick-help-drawer .quick-help{display:block!important;margin:0;max-width:none}
 .quick-help-drawer>summary{display:none!important}
