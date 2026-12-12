@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#147a45">
 <title>ЭЛ АЗЫК — Онлайн магазин</title>
-<link rel="stylesheet" href="style.css?v=20261212-quickmodal3">
+<link rel="stylesheet" href="style.css?v=20261212-helpdesign1">
 </head>
 <body>
 <header class="topbar" id="top">
@@ -20,10 +20,16 @@
 </header>
 
 <section class="quick-help" aria-label="Тезкор буюртма">
-  <h2 data-quick-title>Сизга қандай ёрдам бера оламан?</h2>
+  <div class="quick-help-heading"><span class="quick-help-avatar" aria-hidden="true">🎧</span><div><h2 data-quick-title>Сизга қандай ёрдам бера оламан?</h2><p data-quick-subtitle>Керакли маҳсулотни айтинг — биз тайёрлаб берамиз.</p></div></div>
+  <div class="quick-help-actions" aria-label="Тезкор ёрдам">
+    <button type="button" class="quick-action" data-quick-fill="Маҳсулотларни қидиришга ёрдам беринг">🔎<span>Маҳсулот қидириш</span></button>
+    <button type="button" class="quick-action" data-quick-fill="Буюртма беришга ёрдам беринг">🛒<span>Буюртма бериш</span></button>
+    <button type="button" class="quick-action" data-quick-fill="Доставка ҳақида маълумот беринг">🚚<span>Доставка ҳақида</span></button>
+    <button type="button" class="quick-action" data-quick-fill="Менда бошқа савол бор">💬<span>Бошқа савол</span></button>
+  </div>
   <form id="quickRequestForm">
     <div class="quick-message-row"><textarea id="quickMessage" name="message" rows="1" maxlength="1500" placeholder="Нима кераклигини ёзинг ёки овоз билан айтинг..."></textarea><button type="button" id="quickMic" class="quick-mic" aria-label="Овоз билан айтиш">🎙️</button><button type="submit" class="quick-send" aria-label="Юбориш">➤</button></div>
-    <p id="quickVoiceStatus" class="quick-hint">Матн ёзинг ёки микрофонни босиб гапиринг. Юборишда исм, телефон ва манзилни киритасиз.</p>
+    <p id="quickVoiceStatus" class="quick-hint" aria-live="polite">Матн ёзинг ёки овозли хабар қолдиринг.</p>
     <div id="quickContactModal" class="quick-modal" hidden>
       <div class="quick-modal-backdrop" data-close-quick-modal></div>
       <section class="quick-modal-card" role="dialog" aria-modal="true" aria-labelledby="quickModalTitle">
@@ -57,8 +63,8 @@
     <div><span class="benefit-icon">⚡</span> <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
   </div>
 
-  <section class="mobile-discovery" aria-label="Маҳсулот қидириш ва категориялар"><input id="search" type="search" placeholder="Товар издөө..." data-i18n-placeholder="search"><nav id="categories" class="categories"></nav></section>
   <section class="ad-banner" id="adBanner" aria-label="Реклама баннери"></section>
+  <section class="mobile-discovery" aria-label="Маҳсулот қидириш ва категориялар"><input id="search" type="search" placeholder="Товар издөө..." data-i18n-placeholder="search"><nav id="categories" class="categories"></nav></section>
   <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
   <section class="catalog-section" id="favoritesSection" hidden><div class="section-head"><div><span class="eyebrow">СИЗ УЧУН</span><h2>Севимли маҳсулотлар <span class="heart-title">♥</span></h2></div><button class="category" id="showAllProducts">Барча маҳсулотлар</button></div><div id="favorites" class="products"><p class="empty">Ҳозирча севимли маҳсулот йўқ.</p></div></section>
   <section class="catalog-section" id="catalog">
@@ -178,5 +184,5 @@
   <button type="button" class="bottom-nav-item" data-mobile-nav="orders" aria-label="Буюртмалар"><span>📦</span><small data-i18n="navOrders">Буюртма</small></button>
 </nav>
 <div id="toast" class="toast"></div>
-<script src="app.js?v=20261212-quickmodal3"></script>
+<script src="app.js?v=20261212-helpdesign1"></script>
 </body></html>

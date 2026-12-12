@@ -758,3 +758,20 @@ body{background:linear-gradient(180deg,#fff 0%,#f5fbf6 100%)}
 
 /* Admin tabs: keep the restored live visitors tab reachable on phones. */
 .admin-tabs{overflow-x:auto;white-space:nowrap;scrollbar-width:thin;flex-wrap:nowrap}.admin-tabs .tab{flex:0 0 auto}
+
+/* EL AZYK refreshed compact help panel, matching the approved green visual direction. */
+.quick-help{max-width:1180px;margin:16px auto 20px;padding:18px 20px 16px;border:1px solid #d9efdf;border-radius:24px;background:linear-gradient(135deg,#e8fbea 0%,#f8fdf8 65%,#e4f8e9 100%);box-shadow:0 10px 28px rgba(13,112,53,.09)}
+.quick-help-heading{display:flex;align-items:center;gap:13px;margin-bottom:13px}
+.quick-help-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#20c85c,#07843c);color:#fff;font-size:27px;box-shadow:0 7px 16px #0a9d4930}
+.quick-help h2{margin:0;color:#104d2b;font-size:clamp(19px,2.4vw,26px);line-height:1.15}
+.quick-help-heading p{margin:5px 0 0;color:#66766b;font-size:14px}
+.quick-help-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.quick-action{min-height:68px;border:1px solid #e0eee3;border-radius:17px;background:rgba(255,255,255,.88);color:#087d3b;display:flex;align-items:center;justify-content:center;gap:7px;flex-direction:column;font-size:22px;cursor:pointer;box-shadow:0 4px 12px #164c1a0a;transition:transform .15s,border-color .15s}
+.quick-action span{font-size:13px;line-height:1.15;font-weight:700;color:#244b35;text-align:center}
+.quick-action:active{transform:scale(.97);border-color:#21b95b}
+.quick-message-row{gap:9px;align-items:center;padding:7px;border:1px solid #dcefe0;border-radius:18px;background:#fff}
+.quick-message-row textarea{min-height:48px;max-height:100px;border:0!important;outline:none!important;box-shadow:none!important;padding:12px 13px}
+.quick-mic,.quick-send{width:52px;min-width:52px;height:50px;border-radius:15px;font-size:22px}
+.quick-mic{background:#eaf8ed;color:#087d3b}.quick-send{background:linear-gradient(135deg,#19b94e,#087b3b);box-shadow:0 5px 12px #0a9d4930}
+.quick-hint{min-height:0;margin:6px 4px 0;font-size:12px;color:#728078}
+@media(max-width:600px){.quick-help{margin:10px 10px 14px;padding:14px 12px 12px;border-radius:20px}.quick-help-heading{gap:10px;margin-bottom:11px}.quick-help-avatar{width:46px;height:46px;flex-basis:46px;font-size:23px}.quick-help h2{font-size:19px}.quick-help-heading p{font-size:12px}.quick-help-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.quick-action{min-height:65px;padding:7px 3px;border-radius:14px;font-size:19px}.quick-action span{font-size:10px;overflow-wrap:anywhere}.quick-message-row{padding:5px;gap:6px;border-radius:15px}.quick-message-row textarea{font-size:13px;padding:9px 7px}.quick-mic,.quick-send{width:42px;min-width:42px;height:44px;border-radius:12px;font-size:19px}.quick-hint{font-size:11px;margin-top:5px}}
