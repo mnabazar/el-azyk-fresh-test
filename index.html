@@ -3,14 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#147a45">
+<meta name="theme-color" content="#087a3c">
+<meta name="description" content="ЭЛ АЗЫК — кундалик озиқ-овқат маҳсулотлари ва уй-рўзғор товарлари онлайн дўкони.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>ЭЛ АЗЫК — Онлайн магазин</title>
-<link rel="stylesheet" href="style.css?v=20261212-home-v11">
+<link rel="stylesheet" href="style.css?v=20261212-approved-home1">
 </head>
 <body>
 <header class="topbar" id="top">
   <a class="brand" href="#"><span class="brand-mark">Э</span><span>ЭЛ АЗЫК<small>ОНЛАЙН МАГАЗИН</small></span></a>
   <div class="header-actions">
+    <button type="button" class="pwa-install-btn" id="pwaInstallBtn" hidden>📲 Иловани ўрнатиш</button>
     <select id="language" aria-label="Language">
       <option value="ky">Кыргызча</option><option value="ru">Русский</option><option value="uz">O‘zbekcha</option><option value="en">English</option>
     </select>
@@ -23,16 +28,30 @@
 
 
 <main>
-  <details class="quick-help-drawer" open><summary>🎧 Онлайн ёрдам ва тезкор буюртма</summary><section class="quick-help" aria-label="Тезкор буюртма">
+  <section class="mobile-discovery" aria-label="Маҳсулот қидириш ва категориялар"><input id="search" type="search" placeholder="Маҳсулот ёки категорияни қидиринг..." data-i18n-placeholder="search"><nav id="categories" class="categories"></nav></section>
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow" data-i18n="fresh">КҮНДӨЛҮК ЖАҢЫ ЖАНА САПАТТУУ</span>
+    <h1 data-i18n="heroTitle">Керектүү азыктын баары — бир жерде!</h1>
+    <p data-i18n="heroText">Сүйүктүү товарларыңызды тандаңыз. Биз сизге жеткирип беребиз.</p>
+    <a class="primary-btn" href="#catalog" data-i18n="shopNow">Азыр сатып алуу</a>
+  </div>
+  <div class="hero-art" aria-hidden="true"><img class="hero-basket-image" src="/grocery-basket.png" alt="Янги озиқ-овқатлар солинган сават"></div>
+</section>
+
+
+  <div class="benefits">
+    <div><span class="benefit-icon">🚚</span> <span><b data-i18n="deliveryBenefit">Ыңгайлуу жеткирүү</b><small data-i18n="deliverySub">Эшигиңизге чейин</small></span></div>
+  <details class="quick-help-drawer"><summary>🎧 Онлайн ёрдам ва тезкор буюртма</summary><section class="quick-help" aria-label="Тезкор буюртма">
   <div class="quick-help-heading"><span class="quick-help-avatar" aria-hidden="true">🎧</span><div><h2 data-quick-title>Сизга нима керак? Биз сиз учун ишлаймиз!</h2><p data-quick-subtitle>Керакли маҳсулотни айтинг — биз тайёрлаб берамиз.</p></div></div>
   <div class="quick-help-actions" aria-label="Тезкор ёрдам">
     <button type="button" class="quick-action" data-quick-fill="Маҳсулотларни қидиришга ёрдам беринг">🔎<span>Маҳсулот қидириш</span></button>
-    <button type="button" class="quick-action" data-quick-fill="Буюртма ҳолатини текширишга ёрдам беринг">🛒<span>Буюртма ҳолати</span></button>
-    <button type="button" class="quick-action" data-quick-fill="Етказиб бериш ҳақида маълумот беринг">🚚<span>Етказиб бериш</span></button>
-    <button type="button" class="quick-action" data-quick-fill="Қўллаб-қувватлаш керак">💬<span>Қўллаб-қувватлаш</span></button>
+    <button type="button" class="quick-action" data-quick-fill="Буюртма беришга ёрдам беринг">🛒<span>Буюртма бериш</span></button>
+    <button type="button" class="quick-action" data-quick-fill="Доставка ҳақида маълумот беринг">🚚<span>Доставка ҳақида</span></button>
+    <button type="button" class="quick-action" data-quick-fill="Менда бошқа савол бор">💬<span>Бошқа савол</span></button>
   </div>
   <form id="quickRequestForm">
-    <div class="quick-message-row"><textarea id="quickMessage" name="message" rows="1" maxlength="1500" placeholder="Хабар ёзинг..."></textarea><input type="file" id="quickAttachment" accept="image/*,.pdf,.doc,.docx" hidden><button type="button" id="quickAttach" class="quick-attach" aria-label="Файл ёки расм юбориш" title="Файл ёки расм юбориш">📎</button><button type="button" id="quickMic" class="quick-mic" aria-label="Овоз билан айтиш">🎙️</button><button type="submit" class="quick-send" aria-label="Юбориш">➤</button></div><p id="quickAttachmentStatus" class="quick-hint" aria-live="polite"></p>
+    <div class="quick-message-row"><textarea id="quickMessage" name="message" rows="1" maxlength="1500" placeholder="Нима кераклигини ёзинг ёки овоз билан айтинг..."></textarea><button type="button" id="quickMic" class="quick-mic" aria-label="Овоз билан айтиш">🎙️</button><button type="submit" class="quick-send" aria-label="Юбориш">➤</button></div>
     <p id="quickVoiceStatus" class="quick-hint" aria-live="polite">Матн ёзинг ёки овозли хабар қолдиринг.</p>
     <div id="quickContactModal" class="quick-modal" hidden>
       <div class="quick-modal-backdrop" data-close-quick-modal></div>
@@ -49,28 +68,13 @@
   </form>
 </section>
 </details>
-<section class="hero">
-  <div class="hero-copy">
-    <span class="eyebrow" data-i18n="fresh">КҮНДӨЛҮК ЖАҢЫ ЖАНА САПАТТУУ</span>
-    <h1 data-i18n="heroTitle">Керектүү азыктын баары — бир жерде!</h1>
-    <p data-i18n="heroText">Сүйүктүү товарларыңызды тандаңыз. Биз сизге жеткирип беребиз.</p>
-    <a class="primary-btn" href="#catalog" data-i18n="shopNow">Азыр сатып алуу</a>
-  </div>
-  <div class="hero-art" aria-hidden="true"><img class="hero-basket-image" src="/grocery-basket.png" alt="Янги озиқ-овқатлар солинган сават"></div>
-</section>
-
-
-  <div class="benefits">
-    <div><span class="benefit-icon">🚚</span> <span><b data-i18n="deliveryBenefit">Ыңгайлуу жеткирүү</b><small data-i18n="deliverySub">Эшигиңизге чейин</small></span></div>
-
 
     <div><span class="benefit-icon">🛡️</span> <span><b data-i18n="quality">Сапаттуу товарлар</b><small data-i18n="qualitySub">Күн сайын тандалган</small></span></div>
     <div><span class="benefit-icon">⚡</span> <span><b data-i18n="easyOrder">Оңой заказ</b><small data-i18n="easySub">Бир нече кадамда</small></span></div>
   </div>
 
-  <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
-  <section class="mobile-discovery" aria-label="Маҳсулот қидириш ва категориялар"><input id="search" type="search" placeholder="Маҳсулот ёки категорияни қидиринг..." data-i18n-placeholder="search"><nav id="categories" class="categories"></nav></section>
   <section class="ad-banner" id="adBanner" aria-label="Реклама баннери"></section>
+  <section class="new-arrivals-section"><div class="new-arrivals-heading"><span class="eyebrow">ЭЛ АЗЫК · NEW</span><h2>Янги қўшилган товарлар</h2></div><div id="newArrivals" aria-live="polite"></div></section>
   <section class="catalog-section" id="favoritesSection" hidden><div class="section-head"><div><span class="eyebrow">СИЗ УЧУН</span><h2>Севимли маҳсулотлар <span class="heart-title">♥</span></h2></div><button class="category" id="showAllProducts">Барча маҳсулотлар</button></div><div id="favorites" class="products"><p class="empty">Ҳозирча севимли маҳсулот йўқ.</p></div></section>
   <section class="catalog-section" id="catalog">
     <div class="section-head"><div><span class="eyebrow" data-i18n="catalogLabel">БИЗДИН ТОВАРЛАР</span><h2 data-i18n="catalog">Каталог</h2></div>
@@ -190,4 +194,5 @@
 </nav>
 <div id="toast" class="toast"></div>
 <script src="app.js?v=20261212-approved-home1"></script>
+<script src="/pwa-install.js?v=1" defer></script>
 </body></html>

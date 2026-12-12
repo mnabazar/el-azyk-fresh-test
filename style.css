@@ -879,32 +879,10 @@ body{background:#fbfdfc;color:#15291d}
 }
 @media(max-width:380px){.mobile-discovery #categories .category{font-size:9px}.mobile-discovery #categories .category .category-icon{width:34px;height:34px;font-size:23px}.hero-copy{max-width:64%}.hero h1{font-size:24px}}
 
-/* EL AZYK approved mobile order V11: help -> new arrivals -> search -> six categories */
-@media(max-width:700px){
-  .hero,.benefits{display:none!important}
-  .quick-help-drawer{display:block!important;margin:12px 14px 18px!important;padding:0!important}
-  .quick-help-drawer>summary{display:none!important}
-  .quick-help-drawer .quick-help{margin:0!important;padding:16px 13px 13px!important;border:1px solid #d7eee0!important;border-radius:22px!important;background:linear-gradient(135deg,#effbf2,#ffffff)!important;box-shadow:0 7px 20px #173c1a0d!important}
-  .quick-help-heading{display:flex!important;align-items:center!important;gap:12px!important;margin:0 0 13px!important}
-  .quick-help-avatar{width:52px!important;height:52px!important;flex:0 0 52px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#0b9b45!important;color:#fff!important;font-size:25px!important}
-  .quick-help h2{font-size:19px!important;line-height:1.2!important;margin:0 0 5px!important}
-  .quick-help-heading p{font-size:12px!important;line-height:1.4!important;margin:0!important}
-  .quick-help-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0 0 11px!important}
-  .quick-action{min-width:0!important;min-height:76px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:7px 3px!important;border:1px solid #e0ece3!important;border-radius:15px!important;background:#fff!important;font-size:22px!important}
-  .quick-action span{font-size:10px!important;line-height:1.15!important;text-align:center!important;overflow-wrap:anywhere!important}
-  .quick-message-row{display:flex!important;align-items:stretch!important;gap:5px!important;padding:5px!important;border:1px solid #dbe8de!important;border-radius:17px!important;background:#fff!important}
-  .quick-message-row textarea{flex:1!important;min-width:0!important;min-height:54px!important;max-height:100px!important;padding:9px 7px!important;border:0!important;font-size:13px!important}
-  .quick-attach,.quick-mic,.quick-send{width:42px!important;min-width:42px!important;height:46px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:13px!important;font-size:20px!important;cursor:pointer!important}
-  .quick-attach{background:#edf7f0!important;color:#087b35!important}
-  .quick-mic{background:#edf7f0!important;color:#087b35!important}
-  .quick-send{background:#078b35!important;color:#fff!important}
-  .quick-hint{font-size:10px!important;margin:5px 3px 0!important}
-  .new-arrivals-section{margin:18px 14px 18px!important;padding:0!important}
-  .new-arrivals-heading h2{font-size:22px!important;line-height:1.2!important}
-  .mobile-discovery{margin:12px 0 14px!important;padding:0 14px!important}
-  .mobile-discovery>input{height:52px!important;border-radius:17px!important;font-size:14px!important}
-  .mobile-discovery #categories{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;margin:11px 0 8px!important}
-  .mobile-discovery #categories .category{height:94px!important;min-height:94px!important;padding:6px 2px!important;border-radius:14px!important;font-size:9.5px!important;line-height:1.12!important;gap:5px!important}
-  .mobile-discovery #categories .category .category-icon{width:36px!important;height:36px!important;font-size:23px!important}
-}
-@media(max-width:380px){.quick-action span{font-size:9px!important}.quick-attach,.quick-mic,.quick-send{width:38px!important;min-width:38px!important}.mobile-discovery #categories .category{font-size:8.8px!important}}
+/* PWA install action */
+.pwa-install-btn{border:0;border-radius:14px;padding:10px 13px;background:#087a3c;color:#fff;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 5px 14px #087a3c25}
+.pwa-install-btn[hidden]{display:none!important}
+@media(max-width:580px){.pwa-install-btn{font-size:10px;padding:8px 9px;border-radius:11px;max-width:105px;white-space:normal;line-height:1.15}}
+.pwa-help-backdrop{position:fixed;inset:0;background:#071b1099;z-index:100;display:grid;place-items:center;padding:18px}
+.pwa-help-card{background:#fff;border-radius:20px;padding:22px;max-width:390px;width:100%;color:#183328;box-shadow:0 20px 60px #0003}
+.pwa-help-card h3{margin:0 0 10px}.pwa-help-card p{line-height:1.55;color:#53695c}.pwa-help-card button{border:0;border-radius:12px;background:#087a3c;color:#fff;padding:12px 18px;font-weight:800}
