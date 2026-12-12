@@ -530,9 +530,20 @@ app.post("/api/quick-request", async (req, res) => {
   const name=String(b.name||"").trim(), phone=String(b.phone||"").trim(), address=String(b.address||"").trim(), message=String(b.message||"").trim();
   const voiceDataUrl=String(b.voiceDataUrl||"");
   const voiceMatch=voiceDataUrl.match(/^data:audio\/(webm|ogg|mp4|mpeg|wav);base64,([A-Za-z0-9+/=]+)$/);
-  if(!name||!phone||!address||(!message&&!voiceMatch)) return res.status(400).json({ok:false,error:"Исм, телефон, манзил ва матн ёки овозли хабар керак."});
+  const attachmentDataUrl=String(b.attachmentDataUrl||"");
+  const attachmentMatch=attachmentDataUrl.match(/^data:(image\/(jpeg|png|webp)|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,([A-Za-z0-9+/=]+)$/);
+  if(!name||!phone||!address||(!message&&!voiceMatch&&!attachmentMatch)) return res.status(400).json({ok:false,error:"Исм, телефон, манзил ва матн ёки овозли хабар керак."});
   if(name.length>120||phone.length>40||address.length>500||message.length>1500) return res.status(400).json({ok:false,error:"Маълумот ҳажми меъёрдан ошди."});
-  let voiceUrl="";
+  let voiceUrl="",attachmentUrl="";
+  if(attachmentMatch){
+    const buffer=Buffer.from(attachmentMatch[3],"base64");
+    if(buffer.length>5*1024*1024) return res.status(413).json({ok:false,error:"Файл 5 MB дан кичик бўлиши керак."});
+    const mime=attachmentMatch[1];
+    const ext=mime==="application/pdf"?"pdf":mime==="application/msword"?"doc":mime.includes("wordprocessingml")?"docx":mime.split("/")[1];
+    const filename=`request-file-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
+    try{if(supabase){const {error}=await supabase.storage.from(BUCKET).upload(filename,buffer,{contentType:mime,upsert:false});if(error)throw error;const {data}=supabase.storage.from(BUCKET).getPublicUrl(filename);attachmentUrl=data.publicUrl;}else{fs.mkdirSync(UPLOAD_DIR,{recursive:true});fs.writeFileSync(path.join(UPLOAD_DIR,filename),buffer);attachmentUrl=`/uploads/${filename}`;}}
+    catch(e){console.error("QUICK_ATTACHMENT_UPLOAD_FAILED:",e.message);return res.status(500).json({ok:false,error:"Файлни сақлаб бўлмади."});}
+  }
   if(voiceMatch){
     const buffer=Buffer.from(voiceMatch[2],"base64");
     if(buffer.length>5*1024*1024) return res.status(413).json({ok:false,error:"Овозли хабар 5 MB дан кичик бўлиши керак."});
@@ -543,14 +554,15 @@ app.post("/api/quick-request", async (req, res) => {
       else{fs.mkdirSync(UPLOAD_DIR,{recursive:true});fs.writeFileSync(path.join(UPLOAD_DIR,filename),buffer);voiceUrl=`/uploads/${filename}`;}
     }catch(e){console.error("VOICE_UPLOAD_FAILED:",e.message);return res.status(500).json({ok:false,error:"Овозли хабарни сақлаб бўлмади."});}
   }
-  const request={id:`EA-Q-${Date.now()}`,requestType:"quick",name,phone,address,requestMessage:message,voiceUrl,voiceMime:voiceMatch?`audio/${voiceMatch[1]}`:"",voiceLanguage:String(b.language||"auto").slice(0,12),items:[],subtotal:0,delivery:0,total:0,status:"Сўров келди",createdAt:new Date().toISOString(),comment:message||"Овозли хабар"};
+  const request={id:`EA-Q-${Date.now()}`,requestType:"quick",name,phone,address,requestMessage:message,voiceUrl,attachmentUrl,attachmentName:String(b.attachmentName||"").slice(0,180),attachmentMime:attachmentMatch?attachmentMatch[1]:"",voiceMime:voiceMatch?`audio/${voiceMatch[1]}`:"",voiceLanguage:String(b.language||"auto").slice(0,12),items:[],subtotal:0,delivery:0,total:0,status:"Сўров келди",createdAt:new Date().toISOString(),comment:message||(voiceMatch?"Овозли хабар":"Файл илова қилинди")};
   try{await saveOrder(request);}catch(e){console.error("QUICK_REQUEST_SAVE_FAILED:",e);return res.status(500).json({ok:false,error:"Сўров сақланмади. Қайта уриниб кўринг."});}
-  const text=["🆕 ЭЛ АЗЫК — ЯНГИ ЁРДАМ СЎРОВИ",`🆔 ${request.id}`,`👤 ${name}`,`📞 ${phone}`,`📍 ${address}`,message?`📝 ${message}`:"🎙 Овозли хабар илова қилинди.","","⚠️ Администратор тасдиқлагандан кейингина курьерга беринг."].join("\n");
+  const text=["🆕 ЭЛ АЗЫК — ЯНГИ ЁРДАМ СЎРОВИ",`🆔 ${request.id}`,`👤 ${name}`,`📞 ${phone}`,`📍 ${address}`,message?`📝 ${message}`:"🎙 Овозли хабар илова қилинди.",voiceMatch?"🎙 Овозли хабар илова қилинди.":"",attachmentMatch?`📎 Файл: ${String(b.attachmentName||"Илова").slice(0,180)}`:"","","⚠️ Администратор тасдиқлагандан кейингина курьерга беринг."].join("\n");
   let telegramSent=false;
   try{await telegram("sendMessage",{chat_id:ADMIN_CHAT_ID,text});telegramSent=true;
+    if(attachmentMatch){const ext=attachmentMatch[1]==="application/pdf"?"pdf":attachmentMatch[1]==="application/msword"?"doc":attachmentMatch[1].includes("wordprocessingml")?"docx":attachmentMatch[2];const form=new FormData();form.append("chat_id",ADMIN_CHAT_ID);form.append("caption",`📎 ${request.id} · ${name} · ${phone}`);form.append("document",new Blob([Buffer.from(attachmentMatch[3],"base64")],{type:attachmentMatch[1]}),String(b.attachmentName||`attachment.${ext}`).replace(/[\\/]/g,"_"));const rr=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`,{method:"POST",body:form});const jj=await rr.json();if(!rr.ok||!jj.ok)throw new Error(jj.description||"Telegram document error");}
     if(voiceMatch){const form=new FormData();form.append("chat_id",ADMIN_CHAT_ID);form.append("caption",`🎙 ${request.id} · ${name} · ${phone}`);form.append("voice",new Blob([Buffer.from(voiceMatch[2],"base64")],{type:`audio/${voiceMatch[1]}`}),`request.${voiceMatch[1]==="mpeg"?"mp3":voiceMatch[1]}`);const tgMethod=voiceMatch[1]==="webm"?"sendAudio":"sendVoice";const rr=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${tgMethod}`,{method:"POST",body:form});const jj=await rr.json();if(!rr.ok||!jj.ok)throw new Error(jj.description||"Telegram voice error");}
   }catch(e){console.error("QUICK_REQUEST_TELEGRAM_FAILED:",e.message);}
-  res.status(201).json({ok:true,saved:true,telegramSent,requestId:request.id,voiceUrl});
+  res.status(201).json({ok:true,saved:true,telegramSent,requestId:request.id,voiceUrl,attachmentUrl});
 });
 app.post("/api/admin/quick-request-confirm", requireAdmin, async (req,res) => {
   const orderId=String(req.body?.orderId||"").trim(), total=Number(req.body?.total);
