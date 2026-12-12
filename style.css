@@ -843,3 +843,38 @@ body{background:#fbfdfb;color:#193a2a;letter-spacing:-.08px}
  .mobile-bottom-nav{height:calc(68px + env(safe-area-inset-bottom));padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 }
 @media(max-width:370px){.quick-action span{font-size:8.8px}.mobile-discovery .category{font-size:8.8px}.mobile-discovery .category .category-icon{width:32px;height:32px;font-size:19px}}
+
+/* Approved EL AZYK home screen layout — reference design 2026-12 */
+:root{--green:#078b35;--dark:#123e28;--line:#e5eee8;--bg:#fbfdfb}
+body{background:#fbfdfc;color:#15291d}
+.topbar{background:#087b35;color:#fff;border:0;box-shadow:0 5px 18px #075c2a22}
+.brand,.topbar .brand{color:#fff}.brand small{color:#d5f1dd}.brand-mark{background:#fff;color:#078b35;border-radius:50%;width:48px;height:48px}
+.header-actions select{background:transparent;color:#fff;border:1px solid #ffffff80;border-radius:28px}.header-actions select option{color:#183328;background:#fff}.icon-btn{background:#ffffff20;color:#fff;border-radius:24px}.admin-link{color:#fff}
+.mobile-discovery{max-width:1320px;margin:14px auto 8px;padding:0 16px}
+.mobile-discovery>input{width:100%;height:58px;border:0;border-radius:22px;padding:0 22px 0 58px;background:#fff;box-shadow:0 7px 22px #163c2418;font-size:16px}
+.mobile-discovery{position:relative}.mobile-discovery:before{content:'⌕';position:absolute;z-index:1;left:35px;top:7px;font-size:35px;color:#087b35}
+.mobile-discovery #categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:14px 0 8px;padding:0;overflow:visible}
+.mobile-discovery #categories .category{min-width:0;height:112px;white-space:normal;border-radius:22px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#fff;color:#17291e;border:1px solid #edf1ed;box-shadow:0 5px 15px #193b2510;font-size:13px;font-weight:800}
+.mobile-discovery #categories .category.active{background:#e7fbe9;border:2px solid #11b94b;color:#087b35}
+.mobile-discovery #categories .category .category-icon{width:48px;height:48px;font-size:30px}
+.hero{margin:14px auto 0;min-height:250px;padding:28px 5%;border-radius:28px;background:linear-gradient(105deg,#006c2a 0%,#0aa83e 55%,#d9f8df 100%);box-shadow:0 12px 28px #087b3522}
+.hero h1{font-size:clamp(32px,4vw,48px)}.hero .eyebrow{display:none}.hero p{max-width:390px}.hero .primary-btn{display:none}.hero-art{width:38%;height:220px}.hero-basket-image{width:100%;height:100%;object-fit:contain}
+.benefits{margin:14px auto 18px;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 16px}.benefits>div{border-radius:20px;padding:13px 12px;background:#f5faf6;box-shadow:0 4px 14px #173c1a0b}.benefits .benefit-icon{font-size:28px}
+.quick-help-drawer{max-width:1288px;margin:0 auto 16px;padding:0 16px;color:#087b35}.quick-help-drawer>summary{cursor:pointer;list-style:none;font-weight:800;font-size:13px;text-align:right;padding:5px 0}.quick-help-drawer>summary::-webkit-details-marker{display:none}.quick-help-drawer .quick-help{margin:8px 0 14px;max-width:none}
+.ad-banner{margin:14px auto 20px}.new-arrivals-section{margin:18px auto 24px}.new-arrivals-heading h2{font-size:clamp(24px,3vw,34px)}
+.catalog-section{margin-top:12px}.catalog-section .section-head{align-items:center}.catalog-tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}.catalog-tools .category{border-radius:24px;background:#fff;box-shadow:0 4px 13px #173c1a0b;font-weight:800}
+.products{gap:14px}.product{border-radius:22px;box-shadow:0 6px 18px #153b2110}.product-img{background:#fff!important}.product h3{color:#17291e}
+.mobile-bottom-nav{grid-template-columns:repeat(5,1fr);height:76px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}.bottom-nav-item>span{font-size:25px}.bottom-nav-item small{font-size:10px}
+@media(max-width:700px){
+ .topbar{height:76px;padding:0 14px}.brand{font-size:20px}.brand-mark{width:48px;height:48px}.header-actions{gap:5px}.header-actions select{max-width:108px;padding:9px 7px;font-size:11px}.admin-link{font-size:0;padding:9px}.admin-link:before{content:'⚙';font-size:20px}
+ .mobile-discovery{margin:12px 0 6px;padding:0 15px}.mobile-discovery>input{height:58px;border-radius:22px;font-size:14px;padding-left:52px}.mobile-discovery:before{left:31px;top:8px}
+ .mobile-discovery #categories{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:12px 0 7px}
+ .mobile-discovery #categories .category{height:100px;min-height:100px;padding:7px 2px;border-radius:17px;font-size:10px;line-height:1.12;gap:5px}
+ .mobile-discovery #categories .category .category-icon{width:39px;height:39px;font-size:26px}
+ .hero{margin:12px 15px 0;min-height:215px;padding:23px 18px;border-radius:23px}.hero-copy{max-width:61%}.hero h1{font-size:27px;line-height:1.1}.hero p{font-size:13px;line-height:1.4}.hero-art{position:absolute;right:2px;bottom:4px;width:43%;height:190px;opacity:1}.hero:after{right:-60px;top:10px}
+ .benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 12px 16px;padding:0}.benefits>div{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:10px 4px;border-radius:15px;font-size:23px}.benefits b{font-size:10px;line-height:1.15}.benefits small{font-size:9px;line-height:1.1}
+ .quick-help-drawer{padding:0 14px;margin-bottom:8px}.quick-help-drawer>summary{font-size:11px}
+ .ad-banner{margin:12px 10px 18px}.new-arrivals-section{margin:16px 14px 20px;padding:0}.new-arrivals-heading h2{font-size:22px}.catalog-section{padding:0 14px 30px}.catalog-section .section-head{align-items:flex-start}.section-head h2{font-size:29px}.catalog-tools{gap:7px}.catalog-tools .category{padding:10px 13px;font-size:12px}
+ .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:9px;border-radius:18px}.product-img{height:145px!important;min-height:145px!important;border-radius:14px}.product h3{font-size:14px;min-height:34px}.price{font-size:18px}.add-btn{font-size:12px;padding:10px 6px}
+}
+@media(max-width:380px){.mobile-discovery #categories .category{font-size:9px}.mobile-discovery #categories .category .category-icon{width:34px;height:34px;font-size:23px}.hero-copy{max-width:64%}.hero h1{font-size:24px}}
