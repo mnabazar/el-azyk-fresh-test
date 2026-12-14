@@ -101,5 +101,8 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+"src": "/icon-192.png"
+"src": "/icon-512.png"
+"src": "/icon-512.png"
   ]
 }
