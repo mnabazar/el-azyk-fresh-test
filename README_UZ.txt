@@ -1,22 +1,10 @@
-ЭЛ АЗЫК — ҳимояланган версия 2.1
+EL AZYK — LOGOTIP 1-QADAM
 
-1. Бу папкани компьютерингизга кўчиринг.
-2. Ушбу папкада CMD очинг.
-3. npm install буйруғини ишга туширинг.
-4. .env.example файлини .env деб нусхаланг.
-5. .env ичидаги BOT_TOKEN қийматига ўзингиздаги Telegram токенни киритинг.
-6. ADMIN_PASSWORD учун кучли админ паролини ўзингиз белгиланг.
-7. SESSION_SECRET учун узун тасодифий махфий қиймат киритинг.
-8. ADMIN_CHAT_ID қийматини текширинг.
-9. npm start буйруғини ишга туширинг.
-10. Браузерда http://localhost:3000 манзилини очинг.
+GitHub loyihasidagi fayllarni quyidagi yo'llar bilan almashtiring:
+1) index.html  -> loyiha ildizidagi index.html
+2) icons/icon-192.png -> loyiha ichidagi icons papkasidagi icon-192.png
 
-МУҲИМ:
-- .env файлини ҳеч кимга юборманг ва ZIP ичига қўшманг.
-- node_modules папкасини ZIP ичига қўшманг.
-- Админ панелига киришда ADMIN_PASSWORD пароли сўралади.
-- Буюртмалар Telegram'га юборилади; WhatsApp эса тайёр хабар ойнасини очади,
-  мижоз хабарни ўзи жўнатиши керак.
-- Сайтдаги буюртма ва товарлар data папкасида JSON файлларида сақланади.
-- Бепул хостингларда файллар доимий сақланмаслиги мумкин. Онлайнга чиқаришдан
-  олдин доимий диск ёки ташқи база масаласини ҳал қилиш керак.
+Muhim: icons papkasini o'chirmang. Faqat icon-192.png faylini almashtiring.
+Server.js va app.js o'zgartirilmagan. Savat, buyurtmalar, admin va kuryer funksiyalariga tegilmagan.
+GitHub'da Commit changes qiling. Render deploy tugagach, telefon brauzerida saytni yangilang.
+Agar telefon PWA ilovasida eski belgi qolsa, ilovani bosh ekrandan olib tashlab, saytni qayta ochib qayta o'rnating.
