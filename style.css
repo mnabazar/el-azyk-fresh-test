@@ -1180,3 +1180,77 @@ html, body {
     max-width: 100% !important;
   }
 }
+
+
+/* CATEGORY SELECTION — keep every icon and label fully visible on phones */
+@media (max-width: 600px) {
+  .mobile-discovery #categories.categories {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: 9px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    padding: 0 0 8px !important;
+    margin: 12px 0 0 !important;
+    scroll-snap-type: none !important;
+  }
+  .mobile-discovery #categories .category {
+    display: flex !important;
+    flex: initial !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 94px !important;
+    box-sizing: border-box !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    padding: 9px 5px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    font-size: 11px !important;
+    scroll-snap-align: none !important;
+  }
+  .mobile-discovery #categories .category .category-icon {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    font-size: 23px !important;
+  }
+  .mobile-discovery #categories .category .category-label {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere !important;
+    text-align: center !important;
+  }
+  .mobile-discovery #categories .category.active {
+    border: 2px solid #079b3b !important;
+    background: #eaf8ef !important;
+    color: #07552b !important;
+    box-shadow: 0 0 0 2px rgba(7,155,59,.10), 0 7px 18px rgba(16,166,74,.14) !important;
+  }
+  .mobile-discovery #categories .category.active .category-icon {
+    background: #d4f2df !important;
+  }
+}
+@media (max-width: 370px) {
+  .mobile-discovery #categories .category {
+    min-height: 90px !important;
+    font-size: 10px !important;
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+  }
+}
