@@ -1065,3 +1065,47 @@ body{background:#fbfdfc;color:#15291d}
   .quick-message-row textarea{font-size:11px!important}
   .bottom-nav-item small{font-size:8px!important}
 }
+
+
+/* EL AZYK mobile viewport overflow correction */
+html, body {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+@media (max-width: 700px) {
+  html, body {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+  body > * {
+    max-width: 100% !important;
+  }
+  img, video, canvas, iframe {
+    max-width: 100%;
+  }
+  /* Main page sections stay within the phone viewport */
+  main, header, footer, .topbar, .hero, .banner,
+  .features, .support-section, .assistant-section,
+  .new-products, .products-section, .product-grid {
+    max-width: 100% !important;
+  }
+  /* Category row remains horizontally scrollable inside the viewport */
+  .categories {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .categories::-webkit-scrollbar {
+    display: none;
+  }
+}
