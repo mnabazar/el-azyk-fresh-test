@@ -1109,3 +1109,74 @@ html, body {
     display: none;
   }
 }
+
+
+/* FINAL mobile layout containment: prevent whole page from shifting sideways */
+@media (max-width: 700px) {
+  html {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none !important;
+  }
+  body {
+    position: relative !important;
+    inset-inline-start: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    overflow-x: hidden !important;
+    touch-action: pan-y !important;
+  }
+  body > header,
+  body > main,
+  body > footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+  }
+  main {
+    display: block !important;
+    overflow-x: clip !important;
+  }
+  main > section,
+  main > div,
+  main > nav {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .mobile-discovery {
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 10px !important;
+    margin-right: 10px !important;
+  }
+  .mobile-discovery #categories {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain !important;
+    touch-action: pan-x pan-y !important;
+  }
+  .hero, .benefits, .quick-help, .new-arrivals-section, .catalog-section {
+    width: auto !important;
+    max-width: calc(100% - 20px) !important;
+    min-width: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .products, .product, .new-arrival-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
