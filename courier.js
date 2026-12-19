@@ -1,7 +1,7 @@
 // curer_ars: алоҳида PWA service worker — дастурни телефонга ўрнатиш ва кэшни янгилаш.
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/courier-sw.js", { scope: "/" })
+    navigator.serviceWorker.register("/courier-sw.js", { scope: "/courier" })
       .catch(err => { const status = document.querySelector("#soundStatus"); if (status) status.textContent = "Илова хизмати рўйхатдан ўтмади: " + err.message; });
   });
 }
