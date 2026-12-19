@@ -185,6 +185,7 @@ async function openAdmin(){
   renderAdmin();startAdminOrderPolling();showOverlay("adminOverlay");
 }
 $("#adminOpen").onclick=openAdmin;
+$("#adminPushEnable").onclick=enableAdminPush;
 $("#adminLogout").onclick=async()=>{
   try{await fetch("/api/admin/logout",{method:"POST"});}catch(_e){}
   adminAuthenticated=false;close("adminOverlay");toast("Админ панелидан чиқдингиз.");
