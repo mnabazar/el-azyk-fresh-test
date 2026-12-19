@@ -1,23 +1,36 @@
 <!doctype html>
 <html lang="uz">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#087a3c">
 <link rel="manifest" href="/courier.webmanifest">
-<link rel="apple-touch-icon" href="/icons/courier-icon-192.png"><title>curer_ars — Курьер дастури</title>
-<link rel="stylesheet" href="/courier.css">
+<link rel="apple-touch-icon" href="/icons/courier-icon-192.png">
+<title>curer_ars — Курьер дастури</title><link rel="stylesheet" href="/courier.css?v=5">
 </head>
 <body>
-<header><a href="/courier/" class="brand">🚚 curer_ars <small>КУРЬЕР ДАСТУРИ</small></a><div id="courierIdentity"></div><button id="installBtn" type="button" hidden>📲 Иловани ўрнатиш</button><button id="logoutBtn" hidden>Чиқиш</button></header>
+<header class="topbar">
+  <a href="/courier/" class="brand"><span class="brand-icon">🚚</span><span><b>curer_ars</b><small>КУРЬЕР ДАСТУРИ</small></span></a>
+  <div class="top-right"><div id="courierIdentity" class="identity"></div><button id="installBtn" class="install-btn" type="button" hidden>Ўрнатиш</button><button id="logoutBtn" class="logout-btn" hidden>Чиқиш</button></div>
+</header>
 <main>
 <section id="loginPanel" class="panel login">
-<h1>curer_ars дастурига кириш</h1><p>Телефон рақамингиз ва администратор берган паролни киритинг.</p>
-<form id="loginForm"><label>Телефон рақами<input name="login" type="tel" required autocomplete="username" placeholder="+996 ..."></label><label>Пароль<input name="password" type="password" required autocomplete="current-password"></label><button type="submit">Кириш</button></form><p id="loginError" class="error" role="alert"></p>
+  <div class="login-mark">🚚</div><h1>curer_ars</h1><p>Курьер дастурига кириш</p>
+  <form id="loginForm"><label>Телефон рақами<input name="login" type="tel" required autocomplete="username" placeholder="+996 ..."></label><label>Пароль<input name="password" type="password" required autocomplete="current-password" placeholder="Парол"></label><button class="primary full" type="submit">Кириш</button></form><p id="loginError" class="error" role="alert"></p>
 </section>
 <section id="ordersPanel" hidden>
-<div class="heading"><div><h1>Менинг буюртмаларим</h1><p>Фақат сизга бириктирилган буюртмалар кўринади.</p><p id="soundStatus" class="sound-status">Овоз ва хабарномаларни ёқинг.</p><button id="availabilityBtn" class="availability available">🟢 Бўшман — янги буюртма оламан</button></div><div class="head-actions"><button id="soundBtn" class="sound-btn">🔔 Овоз: ўчиқ</button><button id="stopAlertBtn" class="secondary">⏹ Титрашни тўхтатиш</button><button id="notifyBtn" class="notify-btn">💬 Хабар: ўчиқ</button><button id="refreshBtn" class="secondary">Янгилаш</button></div></div>
-<div id="ordersList" class="orders"></div>
+  <section class="welcome">
+    <div class="welcome-row"><div><div class="eyebrow">КУРЬЕР КАБИНЕТИ</div><h1>Менинг буюртмаларим</h1><p class="subline">Фақат сизга бириктирилган буюртмалар</p></div><div class="online-wrap"><span class="online-dot"></span><span>Иш ҳолати</span><button id="availabilityBtn" class="availability available">🟢 Бўшман</button></div></div>
+    <div class="control-grid">
+      <button id="soundBtn" class="control sound-btn off"><span class="control-icon">♬</span><b>Овоз</b><small>Ўчиқ</small></button>
+      <button id="stopAlertBtn" class="control stop-btn"><span class="control-icon">▣</span><b>Титрашни тўхтатиш</b><small>Сигнални тўхтатиш</small></button>
+      <button id="notifyBtn" class="control notify-btn off"><span class="control-icon">✉</span><b>Хабар</b><small>Ўчиқ</small></button>
+      <button id="refreshBtn" class="control refresh-btn"><span class="control-icon">↻</span><b>Янгилаш</b><small>Буюртмаларни текшириш</small></button>
+    </div>
+    <p id="soundStatus" class="sound-status">Янги буюртмалар ҳақида хабар олиш учун овоз ва хабарномаларни ёқинг.</p>
+  </section>
+  <div class="section-title"><div><span class="eyebrow">СИЗГА БИРИКТИРИЛГАН</span><h2>Буюртмалар</h2></div><span class="live-pill"><i></i> Жонли янгиланиш</span></div>
+  <div id="ordersList" class="orders"></div>
 </section>
 </main>
-<script src="/courier.js"></script><script src="/pwa-install.js?v=1" defer></script>
+<script src="/courier.js?v=5"></script><script src="/pwa-install.js?v=1" defer></script>
 </body></html>
