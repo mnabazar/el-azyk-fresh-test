@@ -1323,9 +1323,11 @@ html, body {
 }
 
 
-/* FINAL MOBILE CATEGORY SIZE FIX: six compact categories in one row */
+/* FIX V3: categories are a sibling of .mobile-discovery, not its child.
+   Apply compact six-column layout to the actual category navigation. */
 @media (max-width:700px){
-  main .mobile-discovery #categories.categories{
+  main > #categories.categories,
+  main #categories.categories-after-new{
     display:grid!important;
     grid-template-columns:repeat(6,minmax(0,1fr))!important;
     grid-auto-flow:row!important;
@@ -1335,35 +1337,38 @@ html, body {
     margin:10px 12px 14px!important;
     padding:4px 0 8px!important;
     overflow:visible!important;
-    overflow-x:visible!important;
     box-sizing:border-box!important;
   }
-  main .mobile-discovery #categories.categories .category{
+  main > #categories.categories > .category,
+  main #categories.categories-after-new > .category{
     display:flex!important;
-    flex:initial!important;
-    width:auto!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
     min-width:0!important;
+    width:auto!important;
     max-width:none!important;
     height:72px!important;
     min-height:72px!important;
     margin:0!important;
-    padding:5px 2px!important;
+    padding:4px 2px!important;
     gap:4px!important;
-    flex-direction:column!important;
-    align-items:center!important;
-    justify-content:center!important;
     border-radius:12px!important;
     box-sizing:border-box!important;
     overflow:hidden!important;
+    white-space:normal!important;
+    text-align:center!important;
   }
-  main .mobile-discovery #categories.categories .category .category-icon{
+  main > #categories.categories > .category .category-icon,
+  main #categories.categories-after-new > .category .category-icon{
     flex:0 0 27px!important;
     width:27px!important;
     height:27px!important;
     font-size:19px!important;
     border-radius:9px!important;
   }
-  main .mobile-discovery #categories.categories .category .category-label{
+  main > #categories.categories > .category .category-label,
+  main #categories.categories-after-new > .category .category-label{
     display:block!important;
     width:100%!important;
     max-width:100%!important;
@@ -1374,4 +1379,17 @@ html, body {
     overflow-wrap:anywhere!important;
     word-break:break-word!important;
   }
+  main > #categories.categories > .category.active,
+  main #categories.categories-after-new > .category.active{
+    border:2px solid #079b43!important;
+    background:#eaffef!important;
+    color:#087a36!important;
+    transform:none!important;
+  }
+}
+@media(max-width:380px){
+  main > #categories.categories > .category .category-label,
+  main #categories.categories-after-new > .category .category-label{font-size:7px!important}
+  main > #categories.categories > .category .category-icon,
+  main #categories.categories-after-new > .category .category-icon{width:25px!important;height:25px!important;flex-basis:25px!important;font-size:18px!important}
 }
