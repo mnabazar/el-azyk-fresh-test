@@ -1217,3 +1217,35 @@ html, body {
   box-shadow:0 10px 24px rgba(7,155,59,.2)!important}
  .mobile-discovery #categories .category.active .category-icon{background:#d7f4e1!important}
 }
+
+
+/* Category stack refinement: show three compact cards across mobile viewport */
+@media(max-width:600px){
+ .mobile-discovery #categories.categories{
+  width:100%!important; max-width:100%!important; box-sizing:border-box!important;
+  gap:0!important; padding:8px 10px 12px!important; margin:12px 0 16px!important;
+ }
+ .mobile-discovery #categories .category{
+  flex:0 0 118px!important; width:118px!important; min-width:118px!important; max-width:118px!important;
+  height:104px!important; min-height:104px!important;
+  margin:0 -20px 0 0!important; padding:8px 6px!important;
+  gap:6px!important; border-radius:18px!important;
+ }
+ .mobile-discovery #categories .category .category-icon{
+  flex:0 0 42px!important; width:42px!important; height:42px!important;
+  font-size:25px!important; border-radius:14px!important;
+ }
+ .mobile-discovery #categories .category .category-label{
+  font-size:11px!important; line-height:1.15!important;
+ }
+ .mobile-discovery #categories .category.active{
+  transform:scale(1.02)!important;
+ }
+}
+@media(max-width:380px){
+ .mobile-discovery #categories .category{
+  flex-basis:108px!important; width:108px!important; min-width:108px!important; max-width:108px!important;
+  margin-right:-18px!important;
+ }
+ .mobile-discovery #categories .category .category-label{font-size:10px!important}
+}
