@@ -254,7 +254,7 @@ app.get("/manifest.webmanifest", (_req, res) => { res.type("application/manifest
 app.get("/sw.js", (_req, res) => { res.setHeader("Service-Worker-Allowed", "/"); res.setHeader("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "sw.js")); });
 app.get("/pwa-install.js", (_req, res) => res.sendFile(path.join(__dirname, "pwa-install.js")));
 app.get("/icons/:icon", (req, res) => {
-  if (!["icon-192.png", "icon-512.png", "el-azyk-logo.svg"].includes(req.params.icon)) return res.sendStatus(404);
+  if (!["icon-192.png", "icon-512.png", "el-azyk-logo.svg", "courier-icon-192.png", "courier-icon-512.png"].includes(req.params.icon)) return res.sendStatus(404);
   if (req.params.icon.endsWith(".svg")) res.type("image/svg+xml");
   res.sendFile(path.join(__dirname, req.params.icon));
 });
