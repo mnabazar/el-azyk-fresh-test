@@ -1,9 +1,9 @@
 {
-  "name": "curer_ars — Курьер дастури",
+  "name": "curer_ars",
   "short_name": "curer_ars",
   "lang": "uz",
-  "start_url": "/courier",
-  "scope": "/courier",
+  "start_url": "/courier/",
+  "scope": "/courier/",
   "display": "standalone",
   "background_color": "#f4faf5",
   "theme_color": "#147a45",
@@ -19,6 +19,5 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ],
-  "id": "/courier"
+  ]
 }
