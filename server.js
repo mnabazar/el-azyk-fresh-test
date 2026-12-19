@@ -4,6 +4,11 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
+const webpush = require("web-push");
+const VAPID_PUBLIC_KEY = (process.env.VAPID_PUBLIC_KEY || "").trim();
+const VAPID_PRIVATE_KEY = (process.env.VAPID_PRIVATE_KEY || "").trim();
+const VAPID_SUBJECT = (process.env.VAPID_SUBJECT || "mailto:admin@example.com").trim();
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -193,6 +198,21 @@ async function updateOrderById(orderId, updater) {
   all[index] = updated;
   writeLocal(ORDERS_FILE, all);
   return all[index];
+}
+async function sendCourierPush(courierId, order) {
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return { sent: 0, configured: false };
+  const settings = await readSettings();
+  const subscriptions = settings.courierPushSubscriptions || {};
+  const list = Array.isArray(subscriptions[courierId]) ? subscriptions[courierId] : [];
+  const payload = JSON.stringify({ title: "ЭЛ АЗЫК — янги буюртма", body: `Буюртма ${order.id || ""} · ${order.name || ""} · ${Number(order.total || 0)} сом`, url: "/courier/", tag: String(order.id || "curer-ars-order") });
+  let sent = 0; const keep = [];
+  for (const subscription of list) {
+    try { await webpush.sendNotification(subscription, payload, { TTL: 60 * 60 }); sent++; keep.push(subscription); }
+    catch (err) { if (err.statusCode !== 404 && err.statusCode !== 410) keep.push(subscription); }
+  }
+  subscriptions[courierId] = keep;
+  await writeSettings({ ...settings, courierPushSubscriptions: subscriptions });
+  return { sent, configured: true };
 }
 function cleanCourier(c) {
   return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false };
@@ -395,6 +415,21 @@ app.post("/api/courier/availability", requireCourier, async (req, res) => {
   try { const settings = await readSettings(); const couriers = Array.isArray(settings.couriers) ? settings.couriers : []; const c = couriers.find(x => x.id === req.courierSession.courierId); if (!c || c.active === false) return res.status(404).json({ok:false,error:"Курьер топилмади."}); c.available = req.body.available; await writeSettings({...settings,couriers}); res.json({ok:true,courier:cleanCourier(c)}); }
   catch(e) { console.error("COURIER_AVAILABILITY_FAILED:",e.message); res.status(500).json({ok:false,error:"Ҳолат сақланмади."}); }
 });
+app.get("/api/courier/push-key", requireCourier, (_req, res) => {
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return res.status(503).json({ ok:false, error:"Серверда Push калитлари созланмаган." });
+  res.json({ ok:true, publicKey: VAPID_PUBLIC_KEY });
+});
+app.post("/api/courier/push-subscription", requireCourier, async (req, res) => {
+  const sub = req.body?.subscription;
+  if (!sub || !sub.endpoint || !sub.keys?.p256dh || !sub.keys?.auth) return res.status(400).json({ok:false,error:"Push обуна маълумоти нотўғри."});
+  try {
+    const settings = await readSettings(); const all = settings.courierPushSubscriptions || {};
+    const list = Array.isArray(all[req.courierSession.courierId]) ? all[req.courierSession.courierId] : [];
+    all[req.courierSession.courierId] = [...list.filter(x => x.endpoint !== sub.endpoint), sub];
+    await writeSettings({ ...settings, courierPushSubscriptions: all });
+    res.json({ok:true});
+  } catch(e) { console.error("COURIER_PUSH_SUBSCRIBE_FAILED:",e.message); res.status(500).json({ok:false,error:"Push обуна сақланмади."}); }
+});
 app.post("/api/courier/logout", (_req, res) => {
   res.setHeader("Set-Cookie", `${COURIER_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
   res.json({ ok: true });
@@ -450,7 +485,9 @@ app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
       assignedCourier.available = false;
       await writeSettings({ ...settings, couriers });
     }
-    res.json({ ok: true, orderId, courier: cleanCourier(assignedCourier || courier), status: updated.status });
+    let push = { sent: 0, configured: false };
+    try { push = await sendCourierPush(courier.id, updated); } catch (pushError) { console.error("COURIER_PUSH_FAILED:", pushError.message); }
+    res.json({ ok: true, orderId, courier: cleanCourier(assignedCourier || courier), status: updated.status, push });
   } catch (e) { console.error("COURIER_ASSIGN_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьер бириктирилмади." }); }
 });
 
@@ -632,7 +669,7 @@ app.post("/api/order", async (req, res) => {
     autoCourier = activeCouriers.find(c => c.id === settings.primaryCourierId) || activeCouriers[0] || null;
   } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
   const order = { ...b, loyaltyPercentAtOrder: Math.max(0, Math.min(20, Number((await readSettings()).loyaltyPercent ?? 2))), id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
-  try { await saveOrder(order); }
+  try { await saveOrder(order); if (autoCourier) { try { await sendCourierPush(autoCourier.id, order); } catch (pushError) { console.error("AUTO_COURIER_PUSH_FAILED:", pushError.message); } } }
   catch (e) {
     console.error("ORDER_SAVE_FAILED:", e);
     if (productsBefore && productsAfter) { try { await writeProducts(productsBefore); } catch (restoreError) { console.error("STOCK_ROLLBACK_FAILED:", restoreError.message); } }
