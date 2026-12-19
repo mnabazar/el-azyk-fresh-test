@@ -1,4 +1,4 @@
-const CACHE_NAME = "el-azyk-v6-push-notifications";
+const CACHE_NAME = "el-azyk-v6-fix1-assets";
 
 const APP_SHELL = [
   "/",
@@ -68,33 +68,4 @@ self.addEventListener("fetch", event => {
       return cached || fresh;
     })
   );
-});
-
-self.addEventListener("push", event => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (_) {}
-  const title = data.title || "EL АЗЫК";
-  const options = {
-    body: data.body || "Админ панелида янги хабар бор.",
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
-    tag: data.tag || "el-azyk-alert",
-    renotify: true,
-    data: { url: data.url || "/?admin=1" }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-self.addEventListener("notificationclick", event => {
-  event.notification.close();
-  const target = new URL(event.notification.data?.url || "/?admin=1", self.location.origin).href;
-  event.waitUntil((async () => {
-    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of clientsList) {
-      if (new URL(client.url).origin === self.location.origin) {
-        await client.navigate(target);
-        return client.focus();
-      }
-    }
-    return self.clients.openWindow(target);
-  })());
 });

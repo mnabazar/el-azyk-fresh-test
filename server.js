@@ -4,7 +4,6 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
-const webpush = require("web-push");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -27,28 +26,6 @@ const SUPABASE_SECRET_KEY = (process.env.SUPABASE_SECRET_KEY || "").trim();
 const supabase = SUPABASE_URL && SUPABASE_SECRET_KEY
   ? createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
   : null;
-
-
-const VAPID_PUBLIC_KEY = (process.env.VAPID_PUBLIC_KEY || "").trim();
-const VAPID_PRIVATE_KEY = (process.env.VAPID_PRIVATE_KEY || "").trim();
-const VAPID_SUBJECT = (process.env.VAPID_SUBJECT || "mailto:admin@example.com").trim();
-if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
-  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
-}
-async function notifyAdmins(title, body, tag = "el-azyk-alert") {
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return;
-  try {
-    const settings = await readSettings();
-    const subs = Array.isArray(settings.pushSubscriptions) ? settings.pushSubscriptions : [];
-    const payload = JSON.stringify({ title, body, tag, url: "/?admin=1" });
-    const keep = [];
-    for (const sub of subs) {
-      try { await webpush.sendNotification(sub, payload); keep.push(sub); }
-      catch (e) { if (e.statusCode !== 404 && e.statusCode !== 410) { keep.push(sub); console.error("PUSH_SEND_FAILED:", e.message); } }
-    }
-    if (keep.length !== subs.length) await writeSettings({ ...settings, pushSubscriptions: keep });
-  } catch (e) { console.error("ADMIN_PUSH_FAILED:", e.message); }
-}
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "12mb" }));
@@ -288,36 +265,6 @@ app.get("/courier.css", (_req, res) => res.sendFile(path.join(__dirname, "courie
 app.get("/courier.js", (_req, res) => res.sendFile(path.join(__dirname, "courier.js")));
 app.use("/uploads", express.static(UPLOAD_DIR, { dotfiles: "deny", index: false, fallthrough: false }));
 
-
-app.get("/api/admin/push-public-key", requireAdmin, (_req, res) => {
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ ok: true, enabled: Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY), publicKey: VAPID_PUBLIC_KEY || "" });
-});
-app.post("/api/admin/push-subscription", requireAdmin, async (req, res) => {
-  const sub = req.body?.subscription;
-  if (!sub || typeof sub.endpoint !== "string" || !sub.keys?.p256dh || !sub.keys?.auth)
-    return res.status(400).json({ ok: false, error: "Push обуна маълумоти нотўғри." });
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY)
-    return res.status(503).json({ ok: false, error: "Серверда VAPID калитлари созланмаган." });
-  try {
-    const settings = await readSettings();
-    const subs = Array.isArray(settings.pushSubscriptions) ? settings.pushSubscriptions : [];
-    const next = subs.filter(x => x.endpoint !== sub.endpoint);
-    next.push(sub);
-    await writeSettings({ ...settings, pushSubscriptions: next.slice(-30) });
-    res.json({ ok: true, count: next.length });
-  } catch (e) { console.error("PUSH_SUBSCRIBE_FAILED:", e.message); res.status(500).json({ ok: false, error: "Обуна сақланмади." }); }
-});
-app.delete("/api/admin/push-subscription", requireAdmin, async (req, res) => {
-  try {
-    const endpoint = String(req.body?.endpoint || "");
-    const settings = await readSettings();
-    const subs = (Array.isArray(settings.pushSubscriptions) ? settings.pushSubscriptions : []).filter(x => x.endpoint !== endpoint);
-    await writeSettings({ ...settings, pushSubscriptions: subs });
-    res.json({ ok: true });
-  } catch (e) { res.status(500).json({ ok: false, error: "Обуна ўчирилмади." }); }
-});
-
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "EL AZYK", storage: supabase ? "supabase" : "local-file", telegramConfigured: Boolean(BOT_TOKEN) }));
 app.get("/api/telegram-test", requireAdmin, async (_req, res) => {
   try {
@@ -480,7 +427,6 @@ app.post("/api/courier/order-status", requireCourier, async (req, res) => {
         await writeSettings({ ...settings, couriers });
       }
     }
-    await notifyAdmins("Курьер буюртма ҳолатини ўзгартирди", `${updated.id}: ${updated.status}`, `courier-${updated.id}`);
     res.json({ ok: true, status: updated.status, available: !remaining });
   } catch (e) { console.error("COURIER_STATUS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Ҳолат сақланмади." }); }
 });
@@ -501,7 +447,6 @@ app.post("/api/admin/assign-courier", requireAdmin, async (req, res) => {
       assignedCourier.available = false;
       await writeSettings({ ...settings, couriers });
     }
-    await notifyAdmins("Курьер тайинланди", `${orderId} · ${courier.name}`, `assign-${orderId}`);
     res.json({ ok: true, orderId, courier: cleanCourier(assignedCourier || courier), status: updated.status });
   } catch (e) { console.error("COURIER_ASSIGN_FAILED:", e.message); res.status(500).json({ ok: false, error: "Курьер бириктирилмади." }); }
 });
@@ -613,7 +558,6 @@ app.post("/api/quick-request", async (req, res) => {
   try{await telegram("sendMessage",{chat_id:ADMIN_CHAT_ID,text});telegramSent=true;
     if(voiceMatch){const form=new FormData();form.append("chat_id",ADMIN_CHAT_ID);form.append("caption",`🎙 ${request.id} · ${name} · ${phone}`);form.append("voice",new Blob([Buffer.from(voiceMatch[2],"base64")],{type:`audio/${voiceMatch[1]}`}),`request.${voiceMatch[1]==="mpeg"?"mp3":voiceMatch[1]}`);const tgMethod=voiceMatch[1]==="webm"?"sendAudio":"sendVoice";const rr=await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${tgMethod}`,{method:"POST",body:form});const jj=await rr.json();if(!rr.ok||!jj.ok)throw new Error(jj.description||"Telegram voice error");}
   }catch(e){console.error("QUICK_REQUEST_TELEGRAM_FAILED:",e.message);}
-  await notifyAdmins("Янги ёрдам сўрови", `${name} · ${phone}: ${message || "Овозли хабар"}`, `help-${request.id}`);
   res.status(201).json({ok:true,saved:true,telegramSent,requestId:request.id,voiceUrl});
 });
 app.post("/api/admin/quick-request-confirm", requireAdmin, async (req,res) => {
@@ -691,7 +635,6 @@ app.post("/api/order", async (req, res) => {
     if (productsBefore && productsAfter) { try { await writeProducts(productsBefore); } catch (restoreError) { console.error("STOCK_ROLLBACK_FAILED:", restoreError.message); } }
     return res.status(500).json({ ok: false, error: "Буюртма сақланмади." });
   }
-  await notifyAdmins("ЯНГИ ЗАКАЗ", `${order.id} · ${order.name} · ${order.total} сом`, `order-${order.id}`);
   try {
     await telegram("sendMessage", { chat_id: ADMIN_CHAT_ID, text: formatOrder(order) });
     res.status(201).json({ ok: true, saved: true, telegramSent: true, orderId: order.id, total: order.total, loyaltySpent: order.loyaltySpent });
