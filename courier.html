@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#087a3c">
 <link rel="manifest" href="/courier.webmanifest">
 <link rel="apple-touch-icon" href="/icons/courier-icon-192.png">
-<title>curer_ars — Курьер дастури</title><link rel="stylesheet" href="/courier.css?v=5">
+<title>curer_ars — Курьер дастури</title><link rel="stylesheet" href="/courier.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -18,19 +18,27 @@
   <form id="loginForm"><label>Телефон рақами<input name="login" type="tel" required autocomplete="username" placeholder="+996 ..."></label><label>Пароль<input name="password" type="password" required autocomplete="current-password" placeholder="Парол"></label><button class="primary full" type="submit">Кириш</button></form><p id="loginError" class="error" role="alert"></p>
 </section>
 <section id="ordersPanel" hidden>
-  <section class="welcome">
-    <div class="welcome-row"><div><div class="eyebrow">КУРЬЕР КАБИНЕТИ</div><h1>Менинг буюртмаларим</h1><p class="subline">Фақат сизга бириктирилган буюртмалар</p></div><div class="online-wrap"><span class="online-dot"></span><span>Иш ҳолати</span><button id="availabilityBtn" class="availability available">🟢 Бўшман</button></div></div>
+  <section class="dashboard-head">
+    <div class="profile-line"><div class="profile-copy"><div class="eyebrow">КУРЬЕР ДАСТУРИ</div><h1 id="profileName">МУРАТ</h1><p>Курьер · <span class="online-label">● Онлайн</span></p></div><div class="profile-actions"><button class="bell-btn" type="button" aria-label="Хабарлар">♧<i></i></button><div class="avatar" aria-hidden="true">М</div></div></div>
+    <div class="work-line"><span>Ишдаман</span><button id="availabilityBtn" class="availability available" aria-label="Иш ҳолатини ўзгартириш">●</button></div>
     <div class="control-grid">
-      <button id="soundBtn" class="control sound-btn off"><span class="control-icon">♬</span><b>Овоз</b><small>Ўчиқ</small></button>
-      <button id="stopAlertBtn" class="control stop-btn"><span class="control-icon">▣</span><b>Титрашни тўхтатиш</b><small>Сигнални тўхтатиш</small></button>
+      <button id="soundBtn" class="control sound-btn off"><span class="control-icon">♧</span><b>Овоз</b><small>Ўчиқ</small></button>
+      <button id="stopAlertBtn" class="control stop-btn"><span class="control-icon">▯</span><b>Вибрация</b><small>2 дақиқа</small></button>
       <button id="notifyBtn" class="control notify-btn off"><span class="control-icon">✉</span><b>Хабар</b><small>Ўчиқ</small></button>
-      <button id="refreshBtn" class="control refresh-btn"><span class="control-icon">↻</span><b>Янгилаш</b><small>Буюртмаларни текшириш</small></button>
+      <button id="refreshBtn" class="control refresh-btn"><span class="control-icon">⚙</span><b>Созламалар</b><small>›</small></button>
     </div>
-    <p id="soundStatus" class="sound-status">Янги буюртмалар ҳақида хабар олиш учун овоз ва хабарномаларни ёқинг.</p>
+    <p id="soundStatus" class="sound-status">Овоз ва хабарномаларни бошқариш</p>
   </section>
-  <div class="section-title"><div><span class="eyebrow">СИЗГА БИРИКТИРИЛГАН</span><h2>Буюртмалар</h2></div><span class="live-pill"><i></i> Жонли янгиланиш</span></div>
+  <nav class="order-tabs" aria-label="Буюртма ҳолатлари">
+    <button class="tab active" data-filter="new"><span>◇</span><b>Янги буюртмалар</b><i id="newCount">0</i></button>
+    <button class="tab" data-filter="road"><span>♧</span><b>Йўлда</b><i id="roadCount">0</i></button>
+    <button class="tab" data-filter="done"><span>✓</span><b>Етказилган</b></button>
+    <button class="tab" data-filter="cancelled"><span>×</span><b>Бекор қилинган</b></button>
+  </nav>
+  <div class="section-title"><div><span class="eyebrow">СИЗГА БИРИКТИРИЛГАН</span><h2>Буюртмалар</h2></div><span class="live-pill"><i></i> Жонли</span></div>
   <div id="ordersList" class="orders"></div>
+  <nav class="bottom-nav" aria-label="Асосий бўлимлар"><button class="active" data-nav="orders"><span>⌂</span>Буюртмалар</button><button data-nav="map"><span>♧</span>Харита</button><button data-nav="income"><span>▤</span>Даромад</button><button data-nav="stats"><span>▥</span>Статистика</button><button data-nav="profile"><span>♙</span>Профил</button></nav>
 </section>
 </main>
-<script src="/courier.js?v=5"></script><script src="/pwa-install.js?v=1" defer></script>
+<script src="/courier.js?v=6"></script><script src="/pwa-install.js?v=1" defer></script>
 </body></html>
