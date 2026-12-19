@@ -1249,3 +1249,143 @@ html, body {
  }
  .mobile-discovery #categories .category .category-label{font-size:10px!important}
 }
+
+
+
+/* EL AZYK — highlighted home sections refresh (header/categories/footer untouched) */
+.benefits{
+  position:relative!important;
+  max-width:1160px!important;
+  margin:18px auto 14px!important;
+  padding:22px 22px 18px 34%!important;
+  min-height:190px!important;
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:end!important;
+  gap:10px!important;
+  border:1px solid #d6f0dc!important;
+  border-radius:28px!important;
+  overflow:hidden!important;
+  background:
+    url("grocery-basket.png") no-repeat 4% 52% / 29% auto,
+    linear-gradient(110deg,#d9f9df 0%,#effcf1 55%,#d8f8df 100%)!important;
+  box-shadow:0 12px 28px rgba(15,120,55,.09)!important;
+}
+.benefits:before{
+  content:"Сизге эмне керек? Биз сиз үчүн иштейбиз!";
+  position:absolute;left:34%;right:3%;top:17%;
+  color:#101812;font-size:clamp(19px,2.4vw,29px);
+  line-height:1.12;font-weight:900;letter-spacing:-.4px;
+}
+.benefits>div{
+  min-width:0!important;padding:10px 6px!important;
+  display:flex!important;flex-direction:row!important;
+  justify-content:center!important;align-items:center!important;
+  gap:7px!important;border:0!important;border-radius:16px!important;
+  background:rgba(255,255,255,.64)!important;
+  box-shadow:none!important;font-size:22px!important;
+}
+.benefits b{font-size:12px!important;line-height:1.15!important;color:#17251b!important}
+.benefits small{font-size:10px!important;line-height:1.15!important;color:#5e7565!important}
+.quick-help{
+  margin:12px auto 18px!important;padding:17px!important;
+  border-radius:24px!important;border:1px solid #d9eee0!important;
+  background:linear-gradient(135deg,#effbf1,#fff 55%,#e8f8ec)!important;
+  box-shadow:0 10px 26px rgba(20,80,40,.07)!important;
+}
+.quick-help-heading{margin-bottom:13px!important}
+.quick-help-avatar{width:50px!important;height:50px!important;flex-basis:50px!important}
+.quick-help-actions{gap:9px!important;margin-bottom:12px!important}
+.quick-action{
+  min-height:78px!important;padding:8px 4px!important;
+  border-radius:17px!important;background:#fff!important;
+  border:1px solid #e2eee5!important;
+  box-shadow:0 5px 13px rgba(20,70,35,.07)!important;
+}
+.quick-message-row{
+  padding:7px!important;border:1px solid #e0eee4!important;
+  border-radius:19px!important;background:#fff!important;
+  box-shadow:0 5px 16px rgba(20,70,35,.06)!important;
+}
+.ad-banner{margin:14px auto 20px!important}
+.ad-banner-content{border-radius:24px!important}
+.new-arrivals-section{
+  max-width:1160px!important;margin:18px auto 26px!important;
+  padding:0 20px!important;
+}
+.new-arrivals-section:before{
+  content:"📢  КҮНҮНҮН ЖАҢЫ ТОВАРЫ";
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;margin:0 0 16px;padding:9px 4px;
+  color:#e32222;font-size:clamp(17px,2vw,23px);
+  font-weight:900;letter-spacing:.2px;text-align:center;
+}
+.new-arrivals-section:before{
+  background:linear-gradient(90deg,transparent,#fff 15%,#fff 85%,transparent);
+}
+.new-arrivals-heading{margin-bottom:12px!important}
+.new-arrivals-heading .eyebrow{font-weight:900;color:#078b35!important}
+.new-arrivals-heading h2{font-size:clamp(23px,3vw,32px)!important;font-weight:900!important}
+.new-arrival-spotlight{
+  min-height:245px!important;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr)!important;
+  gap:22px!important;padding:20px 24px!important;border-radius:26px!important;
+  background:linear-gradient(110deg,#fff 0%,#fff 65%,#f0fbf2 100%)!important;
+  border:1px solid #e2eee5!important;
+  box-shadow:0 12px 28px rgba(20,70,40,.09)!important;
+}
+.new-arrival-visual{height:205px!important}
+.new-arrival-visual img{object-fit:contain!important}
+.new-arrival-changing h3{font-size:clamp(21px,2.5vw,29px)!important;font-weight:850!important;color:#101812!important}
+.new-arrival-changing b{font-size:clamp(24px,2.8vw,34px)!important;font-weight:900!important}
+.new-arrival-copy p{font-size:14px!important}
+.new-arrival-copy .primary-btn{
+  min-height:48px!important;border-radius:28px!important;
+  padding:12px 22px!important;font-weight:900!important;
+  background:linear-gradient(135deg,#19bd52,#07843b)!important;
+  color:#fff!important;box-shadow:0 7px 16px rgba(8,135,59,.18)!important;
+}
+@media(max-width:700px){
+  .benefits{
+    margin:12px 12px 10px!important;padding:16px 10px 12px 31%!important;
+    min-height:158px!important;border-radius:22px!important;gap:5px!important;
+    background-position:3% 54%!important;background-size:27% auto,auto!important;
+  }
+  .benefits:before{left:31%;right:3%;top:13%;font-size:clamp(15px,4.5vw,20px)!important}
+  .benefits>div{padding:7px 3px!important;flex-direction:column!important;gap:3px!important}
+  .benefits .benefit-icon{font-size:20px!important;line-height:1!important}
+  .benefits b{font-size:9px!important}
+  .benefits small{font-size:8px!important}
+  .quick-help{margin:10px 12px 14px!important;padding:12px!important;border-radius:20px!important}
+  .quick-help-heading{gap:9px!important;margin-bottom:10px!important}
+  .quick-help-avatar{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:22px!important}
+  .quick-help h2{font-size:18px!important;line-height:1.18!important}
+  .quick-help-heading p{font-size:11px!important}
+  .quick-help-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  .quick-action{min-height:66px!important;padding:6px 2px!important;border-radius:14px!important;font-size:19px!important}
+  .quick-action span{font-size:9px!important;line-height:1.12!important}
+  .quick-message-row{padding:5px!important;gap:5px!important;border-radius:16px!important}
+  .quick-message-row textarea{min-height:48px!important;font-size:13px!important}
+  .quick-mic,.quick-send{width:42px!important;min-width:42px!important;height:44px!important}
+  .new-arrivals-section{margin:14px 12px 22px!important;padding:0!important}
+  .new-arrivals-section:before{font-size:16px!important;margin-bottom:10px!important}
+  .new-arrivals-heading h2{font-size:22px!important;line-height:1.12!important}
+  .new-arrival-spotlight{
+    min-height:0!important;grid-template-columns:36% minmax(0,1fr)!important;
+    gap:10px!important;padding:12px!important;border-radius:20px!important;
+  }
+  .new-arrival-visual{height:178px!important}
+  .new-arrival-changing{min-height:74px!important;max-height:none!important;gap:5px!important}
+  .new-arrival-changing h3{font-size:16px!important;line-height:1.18!important;margin:4px 0!important}
+  .new-arrival-changing b{font-size:22px!important}
+  .new-arrival-copy .eyebrow{font-size:11px!important}
+  .new-arrival-copy p{font-size:11px!important;line-height:1.25!important;margin:5px 0 9px!important}
+  .new-arrival-copy .primary-btn{width:100%!important;min-height:42px!important;padding:9px 7px!important;font-size:12px!important;white-space:normal!important}
+}
+@media(max-width:380px){
+  .benefits{min-height:148px!important}
+  .benefits:before{font-size:14px!important}
+  .new-arrival-spotlight{grid-template-columns:33% minmax(0,1fr)!important;gap:8px!important;padding:10px!important}
+  .new-arrival-visual{height:150px!important}
+  .new-arrival-changing h3{font-size:14px!important}
+  .new-arrival-changing b{font-size:19px!important}
+}
