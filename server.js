@@ -445,17 +445,19 @@ app.get("/api/courier/orders", requireCourier, async (req, res) => {
 app.post("/api/courier/order-status", requireCourier, async (req, res) => {
   const orderId = String(req.body?.orderId || "").trim();
   const status = String(req.body?.status || "");
-  if (!orderId || !["Курьерда", "Етказилди"].includes(status))
-    return res.status(400).json({ ok: false, error: "Буюртма ҳолати нотўғри." });
+  const cancelReason = String(req.body?.cancelReason || "").trim().slice(0, 300);
+  if (!orderId || !["Курьерда", "Етказилди", "Бекор қилинди"].includes(status) || (status === "Бекор қилинди" && !cancelReason))
+    return res.status(400).json({ ok: false, error: "Буюртма ҳолати ёки бекор қилиш сабаби нотўғри." });
   try {
     const updated = await updateOrderById(orderId, order => {
       if (String(order.courierId || "") !== req.courierSession.courierId) return null;
       if (status === "Етказилди" && order.status !== "Курьерда") return null;
-      return { ...order, status, courierUpdatedAt: new Date().toISOString() };
+      if (status === "Бекор қилинди" && ["Етказилди", "Бекор қилинди"].includes(order.status)) return null;
+      return { ...order, status, ...(status === "Бекор қилинди" ? { courierCancelReason: cancelReason, courierCancelledAt: new Date().toISOString() } : {}), courierUpdatedAt: new Date().toISOString() };
     });
     if (!updated) return res.status(404).json({ ok: false, error: "Бу буюртма сизга бириктирилмаган ёки ҳолатни ўзгартириш мумкин эмас." });
     // Курьернинг бошқа фаол буюртмаси қолмаган бўлса, уни яна бўш деб белгилаймиз.
-    const remaining = (await readOrders()).some(o => String(o.courierId || "") === req.courierSession.courierId && o.status !== "Етказилди");
+    const remaining = (await readOrders()).some(o => String(o.courierId || "") === req.courierSession.courierId && !["Етказилди", "Бекор қилинди"].includes(o.status));
     if (!remaining) {
       const settings = await readSettings();
       const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
