@@ -670,8 +670,8 @@ app.post("/api/order", async (req, res) => {
     const activeCouriers = Array.isArray(settings.couriers) ? settings.couriers.filter(c => c.active !== false && c.available !== false) : [];
     autoCourier = activeCouriers.find(c => c.id === settings.primaryCourierId) || activeCouriers[0] || null;
   } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
-  const order = { ...b, loyaltyPercentAtOrder: Math.max(0, Math.min(20, Number((await readSettings()).loyaltyPercent ?? 2))), id: `EA-${Date.now()}`, status: autoCourier ? "Курьерда" : "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
-  try { await saveOrder(order); if (autoCourier) { try { await sendCourierPush(autoCourier.id, order); } catch (pushError) { console.error("AUTO_COURIER_PUSH_FAILED:", pushError.message); } } }
+  const order = { ...b, loyaltyPercentAtOrder: Math.max(0, Math.min(20, Number((await readSettings()).loyaltyPercent ?? 2))), id: `EA-${Date.now()}`, status: "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
+  try { await saveOrder(order); if (autoCourier) { try { const settings = await readSettings(); const couriers = Array.isArray(settings.couriers) ? settings.couriers : []; const assigned = couriers.find(c => c.id === autoCourier.id); if (assigned) { assigned.available = false; await writeSettings({ ...settings, couriers }); } } catch (availabilityError) { console.error("AUTO_COURIER_AVAILABILITY_FAILED:", availabilityError.message); } try { await sendCourierPush(autoCourier.id, order); } catch (pushError) { console.error("AUTO_COURIER_PUSH_FAILED:", pushError.message); } } }
   catch (e) {
     console.error("ORDER_SAVE_FAILED:", e);
     if (productsBefore && productsAfter) { try { await writeProducts(productsBefore); } catch (restoreError) { console.error("STOCK_ROLLBACK_FAILED:", restoreError.message); } }
