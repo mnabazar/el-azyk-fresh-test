@@ -1,4 +1,4 @@
-const CACHE_NAME = "el-azyk-v6-fix1-assets";
+const CACHE_NAME = "el-azyk-v6-admin-notifications";
 
 const APP_SHELL = [
   "/",
@@ -68,4 +68,16 @@ self.addEventListener("fetch", event => {
       return cached || fresh;
     })
   );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil((async()=>{
+    const clientsList=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const client of clientsList){
+      if("focus" in client){await client.focus();if("navigate" in client)await client.navigate(target);return;}
+    }
+    if(self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });

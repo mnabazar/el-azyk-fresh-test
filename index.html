@@ -12,7 +12,7 @@
 <link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <title>ЭЛ АЗЫК — Онлайн магазин</title>
-<link rel="stylesheet" href="style.css?v=20261219-fix1">
+<link rel="stylesheet" href="style.css?v=20261219-admin-notifications-v1">
 <style>
 .brand-logo-img{width:76px!important;height:76px!important;min-width:76px!important;object-fit:contain!important;background:transparent!important;border-radius:0!important;display:block!important}
 .topbar .brand{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;flex:0 1 auto!important}
@@ -152,6 +152,14 @@
 <div class="overlay" id="adminOverlay">
   <section class="modal admin-modal">
     <div class="drawer-head"><h2 data-i18n="adminPanel">Администратор панели</h2><div style="display:flex;gap:8px;align-items:center"><button id="adminLogout" class="close" type="button" title="Чиқиш" style="width:auto;padding:0 12px;font-size:13px;border-radius:10px">Чиқиш</button><button class="close" data-close="adminOverlay">×</button></div></div>
+    <div id="adminNotificationCenter" class="admin-notification-center">
+      <div class="admin-notification-actions">
+        <button type="button" id="enableAdminNotifications" class="primary-btn">🔔 Хабарномани ёқиш</button>
+        <button type="button" id="toggleAdminSound" class="secondary-btn">🔊 Овоз: ёқилган</button>
+      </div>
+      <div id="adminNotificationStatus" class="admin-notification-status">Хабарнома рухсати текширилмаган</div>
+      <div id="adminNotificationList" class="admin-notification-list">Ҳозирча янги хабар йўқ</div>
+    </div>
     <div class="admin-tabs"><button class="tab active" data-tab="manage" data-i18n="productsTab">📦 Товарлар</button><button class="tab" data-tab="settings" data-i18n="settingsTab">⚙️ Жөндөөлөр</button><button class="tab" data-tab="orders" data-i18n="ordersTab">🧾 Заказдар</button><button class="tab" data-tab="couriers">🛵 Курьерлар</button><button class="tab" data-tab="stats">📊 Статистика</button><button class="tab" data-tab="store">🏪 Магазин</button><button class="tab" data-tab="stock">📦 Омбор</button><button class="tab" data-tab="loyalty">🎁 Бонуслар</button><button class="tab" data-tab="online">👥 Онлайн кузатиш</button></div>
     <div id="tab-online" class="tab-content hidden"><div class="banner-settings-title">👥 Онлайн кузатиш</div><p class="fine-print">Ҳозир сайтда фаол бўлган меҳмонлар. 90 сониядан ортиқ хабар юбормаса, офлайн ҳисобланади.</p><div id="onlineVisitorSummary" class="stats-grid"><div class="stat-card"><small>Ҳозир онлайн</small><b>0</b></div></div><div class="admin-item"><b>Меҳмонлар рўйхати</b><button type="button" class="edit" id="refreshOnlineVisitors">↻ Янгилаш</button></div><div id="onlineVisitorsList" class="admin-list"><p class="fine-print">Маълумот юкланмоқда...</p></div></div>
     <div id="tab-manage" class="tab-content">
@@ -224,7 +232,7 @@
   <button type="button" class="bottom-nav-item" data-mobile-nav="orders" aria-label="Буюртмалар"><span>📦</span><small data-i18n="navOrders">Буюртма</small></button>
 </nav>
 <div id="toast" class="toast"></div>
-<script src="/app.js?v=20261219-fix1"></script>
+<script src="app.js?v=20261219-admin-notifications-v1"></script>
 <script src="/pwa-install.js?v=1" defer></script>
 </body></html>
 

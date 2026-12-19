@@ -1393,3 +1393,14 @@ html, body {
   main > #categories.categories > .category .category-icon,
   main #categories.categories-after-new > .category .category-icon{width:25px!important;height:25px!important;flex-basis:25px!important;font-size:18px!important}
 }
+
+/* Admin notification center */
+.admin-notification-center{margin:12px 0 16px;padding:12px;border:1px solid #dcebe2;border-radius:16px;background:#f2fbf5}
+.admin-notification-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-notification-actions button{min-height:42px;padding:9px 13px;border-radius:12px;font-weight:700}
+.admin-notification-status{font-size:13px;color:#456456;margin:9px 2px}
+.admin-notification-list{display:grid;gap:7px;max-height:190px;overflow:auto}
+.admin-notice-item{display:grid;gap:3px;padding:9px 11px;background:#fff;border:1px solid #e5eee8;border-radius:11px}
+.admin-notice-item small{color:#456456}
+.admin-notice-item time{font-size:11px;color:#82928a}
+@media(max-width:600px){.admin-notification-actions button{flex:1;font-size:13px}.admin-notification-center{padding:10px}}
