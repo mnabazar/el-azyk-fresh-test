@@ -263,6 +263,7 @@ app.get("/courier", (_req, res) => res.sendFile(path.join(__dirname, "courier.ht
 app.get("/courier.html", (_req, res) => res.sendFile(path.join(__dirname, "courier.html")));
 app.get("/courier.css", (_req, res) => res.sendFile(path.join(__dirname, "courier.css")));
 app.get("/courier.js", (_req, res) => res.sendFile(path.join(__dirname, "courier.js")));
+app.get("/courier-sw.js", (_req, res) => { res.setHeader("Service-Worker-Allowed", "/"); res.setHeader("Cache-Control", "no-cache"); res.type("application/javascript").sendFile(path.join(__dirname, "courier-sw.js")); });
 app.use("/uploads", express.static(UPLOAD_DIR, { dotfiles: "deny", index: false, fallthrough: false }));
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "EL AZYK", storage: supabase ? "supabase" : "local-file", telegramConfigured: Boolean(BOT_TOKEN) }));

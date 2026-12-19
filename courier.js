@@ -1,3 +1,10 @@
+// curer_ars: алоҳида PWA service worker — дастурни телефонга ўрнатиш ва кэшни янгилаш.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/courier-sw.js", { scope: "/" })
+      .catch(err => { const status = document.querySelector("#soundStatus"); if (status) status.textContent = "Илова хизмати рўйхатдан ўтмади: " + err.message; });
+  });
+}
 const $=s=>document.querySelector(s);
 let me=null, refreshTimer=null, seenOrderIds=null, audioContext=null, soundEnabled=false, notificationsEnabled=false;
 async function enableSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error("Бу браузерда овоз қўлланмайди.");if(!audioContext)audioContext=new C();if(audioContext.state!=="running")await audioContext.resume();soundEnabled=audioContext.state==="running";if(soundEnabled){$("#soundBtn").textContent="🔔 Овоз: ёниқ";$("#soundBtn").classList.remove("off");$("#soundStatus").textContent="Овоз ёқилди.";playAlert();}else throw new Error("Овозни ёқиш учун тугмани яна бир марта босинг.");}catch(e){$("#soundStatus").textContent=e.message||"Овозни ёқиб бўлмади."}}
