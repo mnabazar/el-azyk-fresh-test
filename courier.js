@@ -22,3 +22,9 @@ async function updateStatus(orderId){if(!confirm("Буюртма ҳақиқат�
 $("#loginForm").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;$("#loginError").textContent="";try{const f=Object.fromEntries(new FormData(e.target));const d=await api("/api/courier/login",{method:"POST",body:JSON.stringify(f)});showLoggedIn(d.courier)}catch(err){$("#loginError").textContent=err.message}finally{b.disabled=false}};
 $("#logoutBtn").onclick=async()=>{try{await api("/api/courier/logout",{method:"POST"})}catch{}if(refreshTimer)clearInterval(refreshTimer);location.reload()};
 $("#refreshBtn").onclick=loadOrders;$("#soundBtn").onclick=()=>{if(soundEnabled){soundEnabled=false;$("#soundBtn").textContent="🔔 Овоз: ўчиқ";$("#soundBtn").classList.add("off");$("#soundStatus").textContent="Овоз ўчирилди.";}else enableSound()};$("#notifyBtn").onclick=toggleNotifications;$("#availabilityBtn").onclick=toggleAvailability;checkSession();
+// curer_ars V2: Android/Chrome PWA installation prompt.
+let deferredInstallPrompt=null;
+const installButton=document.querySelector("#installBtn");
+window.addEventListener("beforeinstallprompt",(event)=>{event.preventDefault();deferredInstallPrompt=event;if(installButton)installButton.hidden=false;});
+if(installButton){installButton.addEventListener("click",async()=>{if(!deferredInstallPrompt){const msg="Chrome менюсидан ‘Иловани ўрнатиш’ ёки ‘Бош экранга қўшиш’ни танланг.";const st=document.querySelector("#soundStatus");if(st)st.textContent=msg;return;}deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installButton.hidden=true;});}
+window.addEventListener("appinstalled",()=>{if(installButton)installButton.hidden=true;const st=document.querySelector("#soundStatus");if(st)st.textContent="curer_ars телефонга ўрнатилди.";});
