@@ -247,7 +247,6 @@ $("#checkoutForm").onsubmit=async e=>{
   const lat=Number(data.locationLat),lng=Number(data.locationLng);const hasGeo=data.locationLat!==""&&data.locationLng!==""&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
   const order={date:new Date().toLocaleString(),...data,paymentMethod:data.paymentMethod||"cash",loyaltyUse,locationLat:hasGeo?lat:null,locationLng:hasGeo?lng:null,locationAccuracy:data.locationAccuracy?Number(data.locationAccuracy):null,items:orderItems,subtotal:itemsSubtotal,total:itemsSubtotal+orderDelivery,delivery:orderDelivery,currency:"KGS"};
   if(!order.name||!order.phone||!order.address||!order.items.length){toast("Исм, телефон ва манзилни тўлдиринг.");if(submitButton){submitButton.disabled=false;submitButton.textContent=t("confirmOrder");}return;}
-  const waWindow=window.open("about:blank","_blank");
   let result={};
   try{
     const controller = new AbortController();
@@ -266,7 +265,6 @@ $("#checkoutForm").onsubmit=async e=>{
     try{result=await r.json();}catch(_e){}
     if(!r.ok||result.ok===false)throw new Error(result.error||`HTTP ${r.status}`);
   }catch(err){
-    if(waWindow)waWindow.close();
     console.error("Order submit error:",err);
     const message = err.name === "AbortError"
       ? "Сервер 20 сония ичида жавоб бермади. CMD натижасини текширинг."
@@ -282,9 +280,6 @@ $("#checkoutForm").onsubmit=async e=>{
   }else{
     toast(t("orderSuccess") + (result.orderId ? " №" + result.orderId : ""));
   }
-  const lines=order.items.map(i=>`${i.name} × ${i.qty} — ${i.price*i.qty} сом`).join("\\n");
-  const msg=`ЭЛ АЗЫК заказ\\nАты: ${order.name}\\nТелефон: ${order.phone}\\nДарек: ${order.address}\\n${lines}\\nЖеткирүү: ${order.delivery} сом\\nЖалпы: ${order.total} сом`;
-  if(waWindow)waWindow.location.href="https://wa.me/996220936251?text="+encodeURIComponent(msg);
   if(submitButton){submitButton.disabled=false;submitButton.textContent=t("confirmOrder");}
 };
 let onlineRefreshTimer=null;

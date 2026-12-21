@@ -5,8 +5,7 @@
   "description": "EL AZYK online shop with protected admin panel",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "generate-vapid": "web-push generate-vapid-keys"
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=18"
