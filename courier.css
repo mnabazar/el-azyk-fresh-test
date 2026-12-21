@@ -126,3 +126,47 @@ body.courier-logged-in .bottom-nav button.active{box-shadow:0 4px 12px #087a3c28
  body.courier-logged-in .bottom-nav button{font-size:9px;padding-left:1px;padding-right:1px}
 }
 @media(max-width:360px){body.courier-logged-in .order-tabs .tab b{font-size:9px}body.courier-logged-in .order-main{grid-template-columns:minmax(0,1fr) 70px}}
+
+/* V21 — polished order cards, clearer hierarchy, and safe mobile scrolling */
+body.courier-logged-in{padding-bottom:calc(142px + env(safe-area-inset-bottom))!important}
+body.courier-logged-in .orders{gap:14px;padding-bottom:22px}
+body.courier-logged-in .order{padding:15px!important;border:1px solid #e4eee7;border-radius:21px!important;box-shadow:0 7px 22px #123d2b0c;overflow:visible}
+body.courier-logged-in .order-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding-bottom:11px;border-bottom:1px solid #edf2ee}
+body.courier-logged-in .order-head>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;min-width:0}
+body.courier-logged-in .order-number{display:block!important;margin:0!important;font-size:15px!important;line-height:1.25;overflow-wrap:anywhere}
+body.courier-logged-in .new-badge{font-size:10px;padding:6px 9px;border-radius:10px;white-space:nowrap;letter-spacing:.2px}
+body.courier-logged-in .new-badge.is-road{background:#e8f2ff;color:#1762a5}
+body.courier-logged-in .new-badge.is-done{background:#e5f6eb;color:#087a3c}
+body.courier-logged-in .new-badge.is-cancelled{background:#f1eeee;color:#777}
+body.courier-logged-in .order .meta{grid-column:1/-1;margin-top:1px;font-size:11px;color:#87948c}
+body.courier-logged-in .order-main{grid-template-columns:minmax(0,1fr) 88px;gap:10px;margin:12px 0}
+body.courier-logged-in .order-info p{margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+body.courier-logged-in .customer-name{color:#173c2a}
+body.courier-logged-in .customer-phone a{color:#28734c;text-decoration:none;font-weight:700}
+body.courier-logged-in .order .address{margin:8px 0 0;padding:9px 10px;background:#f3f8f4;border:1px solid #e7f0e9;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+body.courier-logged-in .order .address a{display:inline-flex;margin-top:4px;text-decoration:none}
+body.courier-logged-in .order-map{height:82px;border:1px solid #e3eee6;background:linear-gradient(145deg,#eaf5ed,#dcefe2);border-radius:14px;text-decoration:none}
+body.courier-logged-in .items{display:flex;flex-wrap:wrap;gap:7px;padding:9px 0;border-top:1px solid #edf2ee}
+body.courier-logged-in .courier-item{flex:0 1 auto;min-width:0;max-width:100%;padding:5px 8px;border-radius:12px;font-size:12px;font-weight:750}
+body.courier-logged-in .courier-item img{width:42px;height:42px}
+body.courier-logged-in .order-foot{margin-top:8px;padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+body.courier-logged-in .order-foot>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.courier-logged-in .order-total{display:flex;flex-direction:column;gap:1px;text-align:right!important;font-size:17px}
+body.courier-logged-in .order-total small{font-size:9px;letter-spacing:1px;color:#829087}
+body.courier-logged-in .order-total strong{font-size:19px;color:#087a3c}
+body.courier-logged-in .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.courier-logged-in .actions button{min-height:44px;border-radius:12px;font-size:12px;padding:9px 7px}
+body.courier-logged-in .bottom-nav{min-height:78px;padding-top:8px;padding-bottom:calc(9px + env(safe-area-inset-bottom));box-shadow:0 -7px 25px #173b2a1c}
+body.courier-logged-in .bottom-nav button{min-height:60px}
+@media(max-width:600px){
+ body.courier-logged-in{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+ body.courier-logged-in .order{padding:12px!important}
+ body.courier-logged-in .order-head{grid-template-columns:minmax(0,1fr) auto}
+ body.courier-logged-in .order-number{font-size:13px!important}
+ body.courier-logged-in .order-main{grid-template-columns:minmax(0,1fr) 72px}
+ body.courier-logged-in .order-map{height:70px;min-width:0}
+ body.courier-logged-in .order-info p{font-size:13px}
+ body.courier-logged-in .order .address{font-size:12px}
+ body.courier-logged-in .order-total strong{font-size:17px}
+ body.courier-logged-in .actions button{font-size:11px;min-height:43px}
+}
