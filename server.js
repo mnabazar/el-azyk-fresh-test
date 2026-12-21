@@ -667,8 +667,18 @@ app.post("/api/order", async (req, res) => {
   let autoCourier = null;
   try {
     const settings = await readSettings();
-    const activeCouriers = Array.isArray(settings.couriers) ? settings.couriers.filter(c => c.active !== false && c.available !== false) : [];
-    autoCourier = activeCouriers.find(c => c.id === settings.primaryCourierId) || activeCouriers[0] || null;
+    // Бириктирилган курьер банд бўлса ҳам янги буюртмалар навбатга тушиб,
+    // ўша курьернинг рўйхатида тўпланиши керак. Аввал бўш курьерни танлаймиз;
+    // бўш курьер бўлмаса, фаол асосий курьерга бириктирамиз.
+    const enabledCouriers = Array.isArray(settings.couriers)
+      ? settings.couriers.filter(c => c.active !== false)
+      : [];
+    const availableCouriers = enabledCouriers.filter(c => c.available !== false);
+    autoCourier = availableCouriers.find(c => String(c.id) === String(settings.primaryCourierId))
+      || availableCouriers[0]
+      || enabledCouriers.find(c => String(c.id) === String(settings.primaryCourierId))
+      || enabledCouriers[0]
+      || null;
   } catch (e) { console.error("AUTO_COURIER_LOOKUP_FAILED:", e.message); }
   const order = { ...b, loyaltyPercentAtOrder: Math.max(0, Math.min(20, Number((await readSettings()).loyaltyPercent ?? 2))), id: `EA-${Date.now()}`, status: "Қабул қилинди", ...(autoCourier ? { courierId: autoCourier.id, courierName: autoCourier.name, assignedAt: new Date().toISOString() } : {}), createdAt: new Date().toISOString() };
   try { await saveOrder(order); if (autoCourier) { try { const settings = await readSettings(); const couriers = Array.isArray(settings.couriers) ? settings.couriers : []; const assigned = couriers.find(c => c.id === autoCourier.id); if (assigned) { assigned.available = false; await writeSettings({ ...settings, couriers }); } } catch (availabilityError) { console.error("AUTO_COURIER_AVAILABILITY_FAILED:", availabilityError.message); } try { await sendCourierPush(autoCourier.id, order); } catch (pushError) { console.error("AUTO_COURIER_PUSH_FAILED:", pushError.message); } } }
