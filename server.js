@@ -215,7 +215,7 @@ async function sendCourierPush(courierId, order) {
   return { sent, configured: true };
 }
 function cleanCourier(c) {
-  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false, payMode: c.payMode === "percent" ? "percent" : "fixed", payRate: Math.max(0, Number(c.payRate) || 0) };
+  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false, payMode: c.payMode === "percent" ? "percent" : "fixed", payRate: Math.max(0, Number(c.payRate) || 0), monthlySalary: Math.max(0, Number(c.monthlySalary) || 0) };
 }
 // Anonymous live visitor presence (no names, phone numbers, or IP addresses stored).
 const liveVisitors = new Map();
@@ -357,6 +357,8 @@ app.post("/api/admin/couriers", requireAdmin, async (req, res) => {
   const name = String(req.body?.name || "").trim().slice(0, 100);
   const phone = String(req.body?.phone || "").trim().slice(0, 40);
   const password = String(req.body?.password || "");
+  const monthlySalary = Number(req.body?.monthlySalary ?? 0);
+  if (!Number.isFinite(monthlySalary) || monthlySalary < 0 || monthlySalary > 10000000) return res.status(400).json({ ok: false, error: "Ойлик маош миқдори нотўғри." });
   if (!name || password.length < 8 || password.length > 200)
     return res.status(400).json({ ok: false, error: "Курьер исми ва камида 8 белгили пароль керак." });
   try {
@@ -364,7 +366,7 @@ app.post("/api/admin/couriers", requireAdmin, async (req, res) => {
     const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
     const salt = crypto.randomBytes(16).toString("hex");
     const passwordHash = crypto.scryptSync(password, salt, 64).toString("hex");
-    const courier = { id: crypto.randomUUID(), name, phone, active: true, payMode, payRate, salt, passwordHash, createdAt: new Date().toISOString() };
+    const courier = { id: crypto.randomUUID(), name, phone, active: true, payMode: req.body?.payMode === "percent" ? "percent" : "fixed", payRate: Math.max(0, Number(req.body?.payRate) || 0), monthlySalary, salt, passwordHash, createdAt: new Date().toISOString() };
     couriers.push(courier);
     await writeSettings({ ...settings, couriers });
     res.status(201).json({ ok: true, courier: cleanCourier(courier) });
@@ -377,6 +379,7 @@ app.patch("/api/admin/couriers/:id", requireAdmin, async (req, res) => {
     const courier = couriers.find(c => c.id === req.params.id);
     if (!courier) return res.status(404).json({ ok: false, error: "Курьер топилмади." });
     if (typeof req.body?.active === "boolean") courier.active = req.body.active;
+    if (req.body?.monthlySalary !== undefined) { const monthlySalary = Number(req.body.monthlySalary); if (!Number.isFinite(monthlySalary) || monthlySalary < 0 || monthlySalary > 10000000) return res.status(400).json({ ok:false, error:"Ойлик маош миқдори нотўғри." }); courier.monthlySalary = monthlySalary; }
      if (req.body?.payMode !== undefined || req.body?.payRate !== undefined) {
        const mode = req.body?.payMode === undefined ? (courier.payMode === "percent" ? "percent" : "fixed") : (req.body.payMode === "percent" ? "percent" : "fixed");
        const rate = Number(req.body?.payRate ?? courier.payRate ?? 0);
