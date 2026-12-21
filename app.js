@@ -23,12 +23,14 @@ Object.assign(dict.uz,{ratingLabel:"Baholash:",outOfStock:"Tugadi",favoriteEmpty
 Object.assign(dict.en,{ratingLabel:"Rate:",outOfStock:"Out of stock",favoriteEmpty:"No favorite products yet.",cartSuggestions:"✨ What else shall we add?",newArrivalsEmpty:"No new arrivals yet.",newArrivalsSubtitle:"New arrivals are now in our store!",shopHours:"Opening hours:",shopClosed:"Closed today",shopAddress:"Address:",viewMap:"View on map",viewVideo:"Watch store video",rateProduct:"Rate",addVariant:"＋ Add",viewGroup:"View"});
 let adminAuthenticated=false, couriers=[], primaryCourierId=null;
 let knownAdminOrderIds=null, adminOrderPollTimer=null, adminSoundEnabled=true;
+const ADMIN_NOTICE_KEY="elAzykAdminNotificationsEnabled";
+let adminNotificationsEnabled=localStorage.getItem(ADMIN_NOTICE_KEY)==="1";
 function playNewOrderSound(){
  if(!adminSoundEnabled)return;
  try{
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
   const ctx=new Ctx(), now=ctx.currentTime;
-  [880,1175].forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,now+i*.16);gain.gain.exponentialRampToValueAtTime(.18,now+i*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.16+.22);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.16);osc.stop(now+i*.16+.24);});
+  [880,1175].forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now+i*.16);gain.gain.exponentialRampToValueAtTime(.18,now+i*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.16+.22);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.16);osc.stop(now+i*.16+.24);});
   setTimeout(()=>ctx.close().catch(()=>{}),800);
  }catch(e){console.warn("Order sound unavailable:",e);}
 }
@@ -37,28 +39,44 @@ function renderAdminNotices(){
  const box=$("#adminNotificationList"); if(!box)return;
  box.innerHTML=adminNoticeItems.length?adminNoticeItems.slice(0,8).map(n=>`<div class="admin-notice-item"><b>${escapeHtml(n.title)}</b><small>${escapeHtml(n.body)}</small><time>${escapeHtml(n.time)}</time></div>`).join(""):"Ҳозирча янги хабар йўқ";
 }
+function syncAdminNotificationUI(){
+ const status=$("#adminNotificationStatus"),button=$("#enableAdminNotifications");
+ const granted=("Notification" in window)&&Notification.permission==="granted";
+ adminNotificationsEnabled=granted&&localStorage.getItem(ADMIN_NOTICE_KEY)==="1";
+ if(button)button.textContent=adminNotificationsEnabled?"🔔 Хабарномалар ёқилган · Ўчириш":"🔔 Хабарномани ёқиш";
+ if(status)status.textContent=adminNotificationsEnabled?"✅ Хабарномалар доимий ёқилган. Янги заказлар текширилади.":Notification.permission==="denied"?"Хабарномалар блокланган. Chrome созламасидан рухсат беринг.":"Хабарнома рухсати кутилмоқда";
+}
 function addAdminNotice(title,body,tag){
  const item={title,body,time:new Date().toLocaleTimeString(),tag};
  adminNoticeItems.unshift(item);renderAdminNotices();
  const status=$("#adminNotificationStatus");
  if(status)status.textContent="🔔 Охирги хабар: "+title;
- if("Notification" in window && Notification.permission==="granted"){
-   try{
-    if(navigator.serviceWorker?.controller){
-      navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:"/icons/icon-192.png",badge:"/icons/icon-192.png",tag:tag||"el-azyk-admin",renotify:true,data:{url:"/#admin"}})).catch(()=>new Notification(title,{body}));
-    }else new Notification(title,{body});
-   }catch(e){console.warn("Notification display failed",e);}
+ if(adminNotificationsEnabled&&"Notification" in window&&Notification.permission==="granted"){
+  try{
+   if(navigator.serviceWorker?.controller){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:"/icons/icon-192.png",badge:"/icons/icon-192.png",tag:tag||"el-azyk-admin",renotify:true,data:{url:"/#admin"}})).catch(()=>new Notification(title,{body}));
+   }else new Notification(title,{body});
+  }catch(e){console.warn("Notification display failed",e);}
  }
 }
 async function enableAdminNotifications(){
- const status=$("#adminNotificationStatus");
+ const status=$("#adminNotificationStatus"),button=$("#enableAdminNotifications");
+ if(adminNotificationsEnabled){
+  adminNotificationsEnabled=false;localStorage.setItem(ADMIN_NOTICE_KEY,"0");
+  if(button)button.textContent="🔔 Хабарномани ёқиш";
+  if(status)status.textContent="Хабарномалар ўчирилди.";
+  return;
+ }
  if(!("Notification" in window)){if(status)status.textContent="Бу браузер хабарномани қўлламайди.";return;}
  try{
-  const permission=await Notification.requestPermission();
-  if(status)status.textContent=permission==="granted"?"✅ Хабарномаларга рухсат берилди":permission==="denied"?"Хабарномалар блокланган. Браузер созламасидан рухсат беринг.":"Хабарнома рухсати берилмади.";
+  const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
   if(permission==="granted"){
-   if(navigator.serviceWorker) await navigator.serviceWorker.register("/sw.js");
-   addAdminNotice("EL AZYK хабарномаси ёқилди","Янги заказлар келганда хабар оласиз.","admin-enabled");
+   if(navigator.serviceWorker)await navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"});
+   localStorage.setItem(ADMIN_NOTICE_KEY,"1");adminNotificationsEnabled=true;syncAdminNotificationUI();
+   addAdminNotice("EL AZYK хабарномаси ёқилди","Созлама сақланди. Янги заказлар келганда хабар оласиз.","admin-enabled");
+  }else{
+   localStorage.setItem(ADMIN_NOTICE_KEY,"0");
+   if(status)status.textContent=permission==="denied"?"Хабарномалар блокланган. Chrome созламасидан рухсат беринг.":"Хабарнома рухсати берилмади.";
   }
  }catch(e){if(status)status.textContent="Хабарномани ёқиб бўлмади: "+e.message;}
 }
@@ -68,7 +86,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   adminSoundEnabled=!adminSoundEnabled;
   const b=$("#toggleAdminSound");if(b)b.textContent=adminSoundEnabled?"🔊 Овоз: ёқилган":"🔇 Овоз: ўчирилган";
  });
- if("Notification" in window && $("#adminNotificationStatus"))$("#adminNotificationStatus").textContent=Notification.permission==="granted"?"✅ Хабарномалар ёқилган":Notification.permission==="denied"?"Хабарномалар блокланган":"Хабарнома рухсати кутилмоқда";
+ syncAdminNotificationUI();
 });
 function startAdminOrderPolling(){
  if(adminOrderPollTimer)clearInterval(adminOrderPollTimer);
