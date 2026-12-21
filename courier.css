@@ -170,3 +170,20 @@ body.courier-logged-in .bottom-nav button{min-height:60px}
  body.courier-logged-in .order-total strong{font-size:17px}
  body.courier-logged-in .actions button{font-size:11px;min-height:43px}
 }
+
+/* V22 — courier map and route cards */
+body.courier-logged-in .map-panel{padding:18px!important}
+body.courier-logged-in .map-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.courier-logged-in .map-heading h2{font-size:21px;margin:5px 0 12px}
+body.courier-logged-in .map-count{flex:0 0 auto;background:#e6f5eb;color:#087a3c;border-radius:30px;padding:8px 11px;font-size:12px;font-weight:900}
+body.courier-logged-in .location-status{background:#f1f7f3;border:1px solid #e0eee4;border-radius:12px;padding:11px;font-size:13px;color:#365b45;overflow-wrap:anywhere}
+body.courier-logged-in .map-order-list{display:grid;gap:11px;margin-top:16px}
+body.courier-logged-in .map-order-card{border:1px solid #e2eee5;background:#fbfdfb;border-radius:16px;padding:13px;min-width:0}
+body.courier-logged-in .map-order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;color:#17452d}
+body.courier-logged-in .map-order-top span{font-size:11px;color:#087a3c;background:#e9f6ed;border-radius:20px;padding:5px 8px}
+body.courier-logged-in .map-order-card p{margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+body.courier-logged-in .map-order-card small{color:#7a8a80;font-size:11px}
+body.courier-logged-in .map-route-link{margin-top:10px;padding:11px;font-size:13px}
+body.courier-logged-in .map-missing,.map-note{font-size:12px;color:#7a8a80}
+body.courier-logged-in .map-empty{margin-top:14px}
+body.courier-logged-in .feature-action:disabled{opacity:.65;cursor:wait}
