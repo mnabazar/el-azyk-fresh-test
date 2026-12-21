@@ -77,3 +77,52 @@ body.courier-logged-in main{margin-top:8px}
 .bottom-nav button{font-size:10px;min-width:0}
 .bottom-nav button span{font-size:22px}
 @media(min-width:601px){body.courier-logged-in main{padding-bottom:30px}.dashboard-head{border-radius:24px;margin-top:14px!important}}
+
+/* V20: refined compact dashboard and clearer availability state */
+body.courier-logged-in .dashboard-head{padding:16px 18px 14px!important;background:linear-gradient(135deg,#08783d 0%,#079b50 100%)}
+body.courier-logged-in .profile-line{min-height:62px}
+body.courier-logged-in .profile-copy h1{letter-spacing:.2px}
+body.courier-logged-in .work-line{width:min(100%,330px);max-width:330px;margin:12px 0 13px auto;padding:7px 9px 7px 16px;min-height:48px;background:#ffffff20;border:1px solid #ffffff20}
+body.courier-logged-in #workStateLabel{font-size:14px;font-weight:900;color:#fff}
+body.courier-logged-in .availability{flex:0 0 64px;width:64px;height:36px;min-width:64px;border-radius:30px;background:#0cbd61;box-shadow:inset 0 1px 3px #004b2528;font-size:0}
+body.courier-logged-in .availability:after{width:28px;height:28px;top:4px;right:4px;left:auto;box-shadow:0 2px 5px #003d2033}
+body.courier-logged-in .availability.busy{background:#d94b45}
+body.courier-logged-in .availability.busy:after{left:4px;right:auto}
+body.courier-logged-in .control{min-height:86px!important;background:#fff;color:#183c2b;border:1px solid #e9f1eb;box-shadow:0 5px 16px #003b1b12}
+body.courier-logged-in .control-icon{font-family:system-ui,sans-serif;font-size:27px!important;font-weight:800;color:#087a3c}
+body.courier-logged-in .sound-btn.off{background:#fff8e8;color:#654900}
+body.courier-logged-in .sound-btn.off .control-icon{color:#a66b00}
+body.courier-logged-in .sound-status{min-height:34px}
+body.courier-logged-in .order-tabs{margin-top:12px}
+body.courier-logged-in .order-tabs .tab{min-width:0;overflow:hidden}
+body.courier-logged-in .order-tabs .tab b{text-align:center;overflow-wrap:anywhere}
+body.courier-logged-in .order-head{align-items:flex-start}
+body.courier-logged-in .order-head>div{min-width:0}
+body.courier-logged-in .order-head h2{overflow-wrap:anywhere}
+body.courier-logged-in .order .meta{font-variant-numeric:tabular-nums}
+body.courier-logged-in .order-map{min-width:78px}
+body.courier-logged-in .order-total{text-align:left}
+body.courier-logged-in .actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+body.courier-logged-in .actions button{width:100%;white-space:normal}
+body.courier-logged-in .bottom-nav{padding-left:8px;padding-right:8px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.courier-logged-in .bottom-nav button{line-height:1.2;min-height:58px}
+body.courier-logged-in .bottom-nav button.active{box-shadow:0 4px 12px #087a3c28}
+@media(max-width:600px){
+ body.courier-logged-in .dashboard-head{padding:15px 13px 12px!important}
+ body.courier-logged-in .profile-line{gap:8px}
+ body.courier-logged-in .profile-copy h1{font-size:24px}
+ body.courier-logged-in .profile-actions{gap:7px}
+ body.courier-logged-in .work-line{margin-top:10px;margin-bottom:11px;min-height:44px}
+ body.courier-logged-in .control{min-height:82px!important}
+ body.courier-logged-in .control b{font-size:12px!important}
+ body.courier-logged-in .order-tabs{grid-template-columns:1.2fr 1fr 1fr 1fr}
+ body.courier-logged-in .order-tabs .tab{min-height:74px!important}
+ body.courier-logged-in .order-head{gap:6px}
+ body.courier-logged-in .order-head h2{font-size:15px}
+ body.courier-logged-in .order-timer{font-size:13px;padding:6px 7px}
+ body.courier-logged-in .order-main{grid-template-columns:minmax(0,1fr) 84px}
+ body.courier-logged-in .order-map{height:72px}
+ body.courier-logged-in .bottom-nav{min-height:72px}
+ body.courier-logged-in .bottom-nav button{font-size:9px;padding-left:1px;padding-right:1px}
+}
+@media(max-width:360px){body.courier-logged-in .order-tabs .tab b{font-size:9px}body.courier-logged-in .order-main{grid-template-columns:minmax(0,1fr) 70px}}

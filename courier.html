@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#087a3c">
 <link rel="manifest" href="/courier.webmanifest">
 <link rel="apple-touch-icon" href="/icons/courier-icon-192.png">
-<title>curer_ars — Курьер дастури</title><link rel="stylesheet" href="/courier.css?v=8">
+<title>curer_ars — Курьер дастури</title><link rel="stylesheet" href="/courier.css?v=20">
 </head>
 <body>
 <header class="topbar">
@@ -20,12 +20,12 @@
 <section id="ordersPanel" hidden>
   <section class="dashboard-head">
     <div class="profile-line"><div class="profile-copy"><div class="eyebrow">КУРЬЕР ДАСТУРИ</div><h1 id="profileName">МУРАТ</h1><p>Курьер · <span class="online-label">● Онлайн</span></p></div><div class="profile-actions"><button class="bell-btn" type="button" aria-label="Хабарлар">♧<i></i></button><div class="avatar" aria-hidden="true">М</div></div></div>
-    <div class="work-line"><span>Ишдаман</span><button id="availabilityBtn" class="availability available" aria-label="Иш ҳолатини ўзгартириш">●</button></div>
+    <div class="work-line"><span id="workStateLabel">Ишдаман</span><button id="availabilityBtn" class="availability available" aria-label="Иш ҳолатини ўзгартириш" aria-pressed="true"></button></div>
     <div class="control-grid">
-      <button id="soundBtn" class="control sound-btn off"><span class="control-icon">🔔</span><b>Овоз</b><small>Ўчиқ</small></button>
-      <button id="stopAlertBtn" class="control stop-btn"><span class="control-icon">📳</span><b>Вибрация синови</b><small>Синов</small></button>
-      <button id="notifyBtn" class="control notify-btn off"><span class="control-icon">✉️</span><b>Хабар</b><small>Ўчиқ</small></button>
-      <button id="refreshBtn" class="control refresh-btn"><span class="control-icon">⚙️</span><b>Созламалар</b><small>›</small></button>
+      <button id="soundBtn" class="control sound-btn off"><span class="control-icon" aria-hidden="true">♬</span><b>Овоз</b><small>Ўчиқ</small></button>
+      <button id="stopAlertBtn" class="control stop-btn"><span class="control-icon" aria-hidden="true">▥</span><b>Вибрация синови</b><small>Синов</small></button>
+      <button id="notifyBtn" class="control notify-btn off"><span class="control-icon" aria-hidden="true">✉</span><b>Хабар</b><small>Ўчиқ</small></button>
+      <button id="refreshBtn" class="control refresh-btn"><span class="control-icon" aria-hidden="true">⚙</span><b>Созламалар</b><small>›</small></button>
     </div>
     <p id="soundStatus" class="sound-status">Овоз ва хабарномаларни бошқариш</p>
   </section>
@@ -41,5 +41,5 @@
   <nav class="bottom-nav" aria-label="Асосий бўлимлар"><button class="active" data-nav="orders"><span>⌂</span>Буюртмалар</button><button data-nav="map"><span>📍</span>Харита</button><button data-nav="income"><span>💰</span>Даромад</button><button data-nav="stats"><span>📊</span>Статистика</button><button data-nav="profile"><span>👤</span>Профил</button></nav>
 </section>
 </main>
-<script src="/courier.js?v=8"></script><script src="/pwa-install.js?v=1" defer></script>
+<script src="/courier.js?v=20"></script><script src="/pwa-install.js?v=1" defer></script>
 </body></html>
