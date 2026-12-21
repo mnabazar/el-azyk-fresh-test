@@ -43,3 +43,37 @@ body.courier-logged-in .dashboard-head{margin:0 -12px 14px;padding:22px 20px 18p
 .actions .whatsapp{background:#e8f5ed;color:#087a3c}
 .actions .secondary{background:#edf2f0;color:#31463b}
 @media(max-width:600px){body.courier-logged-in main{padding-left:10px;padding-right:10px}.dashboard-head{margin-left:-10px!important;margin-right:-10px!important;padding:17px 15px 14px!important}.profile-actions{gap:8px}.profile-actions .bell-btn{font-size:28px;width:42px;height:42px}.order-tabs .tab{min-height:79px}.order-tabs .tab b{font-size:10px;line-height:1.15}.order-tabs .tab i{right:5px;top:4px}.order-foot{display:flex;flex-direction:column;align-items:stretch}.order-foot>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.actions{grid-template-columns:1fr 1fr}.actions button{min-height:46px}.courier-item{min-width:0;max-width:none;flex:1 1 90px}}
+
+/* V19 mobile polish */
+body.courier-logged-in{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+body.courier-logged-in main{margin-top:8px}
+.dashboard-head{padding:15px 18px 14px!important;margin-top:8px!important}
+.profile-copy .eyebrow{font-size:11px;letter-spacing:1.6px}
+.profile-copy h1{font-size:26px;line-height:1.12;margin:5px 0 2px}
+.profile-copy p{font-size:14px}
+.profile-actions{gap:12px}
+.bell-btn{width:44px;height:44px;font-size:27px}
+.avatar{width:56px;height:56px;font-size:24px}
+.work-line{margin:12px 0 12px auto;min-height:42px;padding:5px 9px 5px 15px;font-size:14px}
+.availability{width:58px;height:34px}
+.availability:after{width:26px;height:26px}
+.control-grid{gap:8px!important}
+.control{min-height:82px!important;padding:8px 4px!important;border-radius:17px!important;gap:2px}
+.control-icon{font-size:24px!important;line-height:1.15}
+.control b{font-size:12px!important;line-height:1.2}
+.control small{font-size:10px!important}
+.sound-status{font-size:12px;margin-top:8px;padding:8px 11px}
+.order-tabs{gap:6px;margin:12px 0 14px}
+.order-tabs .tab{min-height:72px!important;border-radius:15px;padding:7px 3px}
+.order-tabs .tab span{font-size:22px}
+.order-tabs .tab b{font-size:10px;line-height:1.15}
+.section-title{margin:13px 3px 9px!important}
+.section-title h2{font-size:21px!important}
+.orders{padding-bottom:12px}
+.order{padding:13px!important;border-radius:19px!important}
+.order .meta{font-size:12px;line-height:1.4}
+.order-main{margin-top:8px}
+.bottom-nav{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom));min-height:76px}
+.bottom-nav button{font-size:10px;min-width:0}
+.bottom-nav button span{font-size:22px}
+@media(min-width:601px){body.courier-logged-in main{padding-bottom:30px}.dashboard-head{border-radius:24px;margin-top:14px!important}}
