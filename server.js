@@ -215,7 +215,7 @@ async function sendCourierPush(courierId, order) {
   return { sent, configured: true };
 }
 function cleanCourier(c) {
-  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false };
+  return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false, payMode: c.payMode === "percent" ? "percent" : "fixed", payRate: Math.max(0, Number(c.payRate) || 0) };
 }
 // Anonymous live visitor presence (no names, phone numbers, or IP addresses stored).
 const liveVisitors = new Map();
@@ -364,7 +364,7 @@ app.post("/api/admin/couriers", requireAdmin, async (req, res) => {
     const couriers = Array.isArray(settings.couriers) ? settings.couriers : [];
     const salt = crypto.randomBytes(16).toString("hex");
     const passwordHash = crypto.scryptSync(password, salt, 64).toString("hex");
-    const courier = { id: crypto.randomUUID(), name, phone, active: true, salt, passwordHash, createdAt: new Date().toISOString() };
+    const courier = { id: crypto.randomUUID(), name, phone, active: true, payMode, payRate, salt, passwordHash, createdAt: new Date().toISOString() };
     couriers.push(courier);
     await writeSettings({ ...settings, couriers });
     res.status(201).json({ ok: true, courier: cleanCourier(courier) });
@@ -377,6 +377,12 @@ app.patch("/api/admin/couriers/:id", requireAdmin, async (req, res) => {
     const courier = couriers.find(c => c.id === req.params.id);
     if (!courier) return res.status(404).json({ ok: false, error: "Курьер топилмади." });
     if (typeof req.body?.active === "boolean") courier.active = req.body.active;
+     if (req.body?.payMode !== undefined || req.body?.payRate !== undefined) {
+       const mode = req.body?.payMode === undefined ? (courier.payMode === "percent" ? "percent" : "fixed") : (req.body.payMode === "percent" ? "percent" : "fixed");
+       const rate = Number(req.body?.payRate ?? courier.payRate ?? 0);
+       if (!Number.isFinite(rate) || rate < 0 || rate > (mode === "percent" ? 100 : 1000000)) return res.status(400).json({ ok:false, error:"Курьер ҳақи миқдори нотўғри." });
+       courier.payMode = mode; courier.payRate = rate;
+     }
     if (req.body?.primary === true) settings.primaryCourierId = courier.id;
     if (req.body?.primary === false && settings.primaryCourierId === courier.id) delete settings.primaryCourierId;
     if (req.body?.password) {
@@ -438,7 +444,7 @@ app.get("/api/courier/orders", requireCourier, async (req, res) => {
   try {
     const all = await readOrders();
     const orders = all.filter(o => String(o.courierId || "") === req.courierSession.courierId)
-      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, locationLat: o.locationLat ?? null, locationLng: o.locationLng ?? null, locationAccuracy: o.locationAccuracy ?? null, items: o.items, total: o.total, delivery: o.delivery, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "", requestMessage:o.requestMessage||"", voiceUrl:o.voiceUrl||"" }));
+      .map(o => ({ id: o.id, name: o.name, phone: o.phone, address: o.address, locationLat: o.locationLat ?? null, locationLng: o.locationLng ?? null, locationAccuracy: o.locationAccuracy ?? null, items: o.items, total: o.total, delivery: o.delivery, courierEarning: Number(o.courierEarning)||0, courierEarningMode: o.courierEarningMode||"", courierEarningRate: Number(o.courierEarningRate)||0, status: o.status, createdAt: o.createdAt || o.date, comment: o.comment || "", requestMessage:o.requestMessage||"", voiceUrl:o.voiceUrl||"" }));
     res.json({ ok: true, orders });
   } catch (e) { console.error("COURIER_ORDERS_FAILED:", e.message); res.status(500).json({ ok: false, error: "Буюртмаларни олиб бўлмади." }); }
 });
@@ -453,9 +459,23 @@ app.post("/api/courier/order-status", requireCourier, async (req, res) => {
       if (String(order.courierId || "") !== req.courierSession.courierId) return null;
       if (status === "Етказилди" && order.status !== "Курьерда") return null;
       if (status === "Бекор қилинди" && ["Етказилди", "Бекор қилинди"].includes(order.status)) return null;
-      return { ...order, status, ...(status === "Бекор қилинди" ? { courierCancelReason: cancelReason, courierCancelledAt: new Date().toISOString() } : {}), courierUpdatedAt: new Date().toISOString() };
+      let earningFields = {};
+       if (status === "Етказилди" && order.status !== "Етказилди") {
+         const settingsNow = null; // Rate snapshot is loaded from the current courier account below.
+         earningFields = { courierEarningPending: true };
+       }
+       return { ...order, status, ...earningFields, ...(status === "Бекор қилинди" ? { courierCancelReason: cancelReason, courierCancelledAt: new Date().toISOString() } : {}), courierUpdatedAt: new Date().toISOString() };
     });
     if (!updated) return res.status(404).json({ ok: false, error: "Бу буюртма сизга бириктирилмаган ёки ҳолатни ўзгартириш мумкин эмас." });
+     if (status === "Етказилди" && updated.courierEarningPending) {
+       const settingsForPay = await readSettings();
+       const payCourier = (settingsForPay.couriers || []).find(c => c.id === req.courierSession.courierId);
+       const payMode = payCourier?.payMode === "percent" ? "percent" : "fixed";
+       const payRate = Math.max(0, Number(payCourier?.payRate) || 0);
+       const base = Math.max(0, Number(updated.total) || 0);
+       const earning = Math.round((payMode === "percent" ? base * payRate / 100 : payRate) * 100) / 100;
+       await updateOrderById(orderId, order => String(order.courierId || "") === req.courierSession.courierId && order.courierEarningPending ? ({ ...order, courierEarning: earning, courierEarningMode: payMode, courierEarningRate: payRate, courierEarningAt: new Date().toISOString(), courierEarningPending: false }) : null);
+     }
     // Курьернинг бошқа фаол буюртмаси қолмаган бўлса, уни яна бўш деб белгилаймиз.
     const remaining = (await readOrders()).some(o => String(o.courierId || "") === req.courierSession.courierId && !["Етказилди", "Бекор қилинди"].includes(o.status));
     if (!remaining) {
