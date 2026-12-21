@@ -6,3 +6,40 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}.bottom-nav{paddin
 
 /* V8: cancel-order action */
 .actions button.secondary { border: 1px solid #d7e4df; background: #f1f5f4; color: #263d35; }
+
+/* V18 — polished reference-style courier dashboard */
+body.courier-logged-in>.topbar{min-height:38px;padding:4px 14px;background:#075d31;box-shadow:none}
+body.courier-logged-in>.topbar .brand{display:none}
+body.courier-logged-in>.topbar .top-right{margin-left:auto}
+body.courier-logged-in>.topbar .identity{font-size:12px}
+body.courier-logged-in main{margin:0 auto;padding-left:12px;padding-right:12px;max-width:900px}
+body.courier-logged-in .dashboard-head{margin:0 -12px 14px;padding:22px 20px 18px;border-radius:0 0 27px 27px}
+.profile-copy .eyebrow{font-size:12px;letter-spacing:1.5px}
+.profile-actions .bell-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#ffffff12;font-size:31px}
+.profile-actions .avatar{box-shadow:0 3px 12px #003c1d30}
+.work-line{max-width:290px;margin:12px 0 16px auto;justify-content:space-between;min-height:48px}
+.control-grid{gap:10px}
+.control{box-shadow:0 5px 16px #003b1b16;border:1px solid #ffffffaa}
+.control:active,.tab:active,.bottom-nav button:active{transform:scale(.98)}
+.order-tabs .tab{box-shadow:0 4px 12px #173e2b0b}
+.order-tabs .tab i{font-style:normal}
+.order-tabs .tab:not(:first-child) i{background:#e62e32}
+.order{border:1px solid #e8efea;box-shadow:0 8px 24px #163b2a12}
+.order-head{align-items:center}
+.order-main{margin-top:7px}
+.order-info p{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.order-map{position:relative;overflow:hidden;border:1px solid #e3eee6;background:linear-gradient(135deg,#e8f0e7 0 28%,#d9ecd9 28% 55%,#f5f6ed 55% 72%,#d9eadc 72%);text-decoration:none}
+.order-map:before,.order-map:after{content:"";position:absolute;background:#fff;opacity:.9;transform:rotate(-35deg)}
+.order-map:before{width:150%;height:10px;left:-20%;top:35%}
+.order-map:after{width:10px;height:150%;left:55%;top:-20%}
+.order-map{isolation:isolate}
+.order-map::first-letter{position:relative;z-index:2}
+.courier-item{min-width:90px;max-width:145px;flex:1 1 90px;box-shadow:0 2px 6px #183b2810}
+.order-foot{align-items:end}
+.order-total{font-size:21px;line-height:1.2;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1.25fr;flex:1}
+.actions button{min-height:48px;font-size:14px}
+.actions [data-accept],.actions [data-delivered]{background:linear-gradient(110deg,#07984a,#007a39);color:#fff}
+.actions .whatsapp{background:#e8f5ed;color:#087a3c}
+.actions .secondary{background:#edf2f0;color:#31463b}
+@media(max-width:600px){body.courier-logged-in main{padding-left:10px;padding-right:10px}.dashboard-head{margin-left:-10px!important;margin-right:-10px!important;padding:17px 15px 14px!important}.profile-actions{gap:8px}.profile-actions .bell-btn{font-size:28px;width:42px;height:42px}.order-tabs .tab{min-height:79px}.order-tabs .tab b{font-size:10px;line-height:1.15}.order-tabs .tab i{right:5px;top:4px}.order-foot{display:flex;flex-direction:column;align-items:stretch}.order-foot>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}.actions{grid-template-columns:1fr 1fr}.actions button{min-height:46px}.courier-item{min-width:0;max-width:none;flex:1 1 90px}}
