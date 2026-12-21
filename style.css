@@ -1404,3 +1404,21 @@ html, body {
 .admin-notice-item small{color:#456456}
 .admin-notice-item time{font-size:11px;color:#82928a}
 @media(max-width:600px){.admin-notification-actions button{flex:1;font-size:13px}.admin-notification-center{padding:10px}}
+
+/* FIX: cart/checkout drawer must stay above the fixed mobile navigation */
+@media (max-width: 700px) {
+  .overlay,
+  .overlay.open {
+    z-index: 60 !important;
+  }
+  .overlay .drawer {
+    height: 100vh !important;
+    height: 100dvh !important;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+  }
+  .overlay .cart-bottom {
+    flex: 0 0 auto !important;
+    margin-top: auto !important;
+    padding-bottom: 8px !important;
+  }
+}
