@@ -200,19 +200,28 @@ async function updateOrderById(orderId, updater) {
   return all[index];
 }
 async function sendCourierPush(courierId, order) {
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return { sent: 0, configured: false };
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return { sent: 0, configured: false, error: "VAPID калитлари созланмаган." };
   const settings = await readSettings();
   const subscriptions = settings.courierPushSubscriptions || {};
   const list = Array.isArray(subscriptions[courierId]) ? subscriptions[courierId] : [];
-  const payload = JSON.stringify({ title: "ЭЛ АЗЫК — янги буюртма", body: `Буюртма ${order.id || ""} · ${order.name || ""} · ${Number(order.total || 0)} сом`, url: "/courier/", tag: String(order.id || "curer-ars-order") });
-  let sent = 0; const keep = [];
+  if (!list.length) return { sent: 0, configured: true, subscriptions: 0, error: "Бу курьер учун Push обуна топилмади." };
+  const payload = JSON.stringify({ title: "ЭЛ АЗЫК — янги буюртма", body: `Буюртма ${order.id || ""} · ${order.name || ""} · ${Number(order.total || 0)} сом`, url: "/courier/", tag: String(order.id || "curer-ars-order"), sentAt: new Date().toISOString() });
+  let sent = 0; const keep = []; const failures = [];
   for (const subscription of list) {
-    try { await webpush.sendNotification(subscription, payload, { TTL: 60 * 60 }); sent++; keep.push(subscription); }
-    catch (err) { if (err.statusCode !== 404 && err.statusCode !== 410) keep.push(subscription); }
+    try {
+      const result = await webpush.sendNotification(subscription, payload, { TTL: 60 * 60, urgency: "high" });
+      sent++; keep.push(subscription);
+      console.log("COURIER_PUSH_ACCEPTED:", JSON.stringify({ courierId, statusCode: result?.statusCode || 201, endpoint: String(subscription.endpoint || "").slice(0, 90) }));
+    } catch (err) {
+      const detail = { statusCode: err.statusCode || 0, message: String(err.message || "Push provider error"), body: String(err.body || "").slice(0, 300) };
+      failures.push(detail);
+      console.error("COURIER_PUSH_FAILED:", JSON.stringify({ courierId, ...detail }));
+      if (err.statusCode !== 404 && err.statusCode !== 410) keep.push(subscription);
+    }
   }
   subscriptions[courierId] = keep;
   await writeSettings({ ...settings, courierPushSubscriptions: subscriptions });
-  return { sent, configured: true };
+  return { sent, configured: true, subscriptions: list.length, failures };
 }
 function cleanCourier(c) {
   return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false, payMode: c.payMode === "percent" ? "percent" : "fixed", payRate: Math.max(0, Number(c.payRate) || 0), monthlySalary: Math.max(0, Number(c.monthlySalary) || 0) };
@@ -440,6 +449,18 @@ app.post("/api/courier/push-subscription", requireCourier, async (req, res) => {
     await writeSettings({ ...settings, courierPushSubscriptions: all });
     res.json({ok:true});
   } catch(e) { console.error("COURIER_PUSH_SUBSCRIBE_FAILED:",e.message); res.status(500).json({ok:false,error:"Push обуна сақланмади."}); }
+});
+app.post("/api/courier/push-test", requireCourier, async (req, res) => {
+  try {
+    const courierId = req.courierSession.courierId;
+    const result = await sendCourierPush(courierId, { id: "TEST-" + Date.now(), name: "Push синови", total: 0 });
+    console.log("COURIER_PUSH_TEST_RESULT:", JSON.stringify({ courierId, ...result }));
+    if (!result.sent) return res.status(502).json({ ok: false, error: result.error || "Push провайдер хабарни қабул қилмади.", result });
+    res.json({ ok: true, result, message: "Push провайдер хабарни қабул қилди. Бу телефонга етказилганини кафолатламайди." });
+  } catch (e) {
+    console.error("COURIER_PUSH_TEST_FAILED:", e.stack || e.message);
+    res.status(500).json({ ok: false, error: "Push тестида сервер хатоси: " + (e.message || "unknown") });
+  }
 });
 app.post("/api/courier/logout", (_req, res) => {
   res.setHeader("Set-Cookie", `${COURIER_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
