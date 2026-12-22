@@ -205,19 +205,14 @@ async function sendCourierPush(courierId, order) {
   const subscriptions = settings.courierPushSubscriptions || {};
   const list = Array.isArray(subscriptions[courierId]) ? subscriptions[courierId] : [];
   const payload = JSON.stringify({ title: "ЭЛ АЗЫК — янги буюртма", body: `Буюртма ${order.id || ""} · ${order.name || ""} · ${Number(order.total || 0)} сом`, url: "/courier/", tag: String(order.id || "curer-ars-order") });
-  let sent = 0; const keep = []; const errors = [];
+  let sent = 0; const keep = [];
   for (const subscription of list) {
     try { await webpush.sendNotification(subscription, payload, { TTL: 60 * 60 }); sent++; keep.push(subscription); }
-    catch (err) {
-      const statusCode = Number(err.statusCode || 0);
-      errors.push({ statusCode, message: String(err.message || "Push юбориш хатоси").slice(0, 220) });
-      console.error("COURIER_PUSH_DELIVERY_FAILED:", JSON.stringify({ courierId, statusCode, message: err.message }));
-      if (statusCode !== 404 && statusCode !== 410) keep.push(subscription);
-    }
+    catch (err) { if (err.statusCode !== 404 && err.statusCode !== 410) keep.push(subscription); }
   }
   subscriptions[courierId] = keep;
   await writeSettings({ ...settings, courierPushSubscriptions: subscriptions });
-  return { sent, subscriptions: list.length, remaining: keep.length, configured: true, errors };
+  return { sent, configured: true };
 }
 function cleanCourier(c) {
   return { id: c.id, name: c.name, phone: c.phone || "", active: c.active !== false, available: c.available !== false, payMode: c.payMode === "percent" ? "percent" : "fixed", payRate: Math.max(0, Number(c.payRate) || 0), monthlySalary: Math.max(0, Number(c.monthlySalary) || 0) };
@@ -445,16 +440,6 @@ app.post("/api/courier/push-subscription", requireCourier, async (req, res) => {
     await writeSettings({ ...settings, courierPushSubscriptions: all });
     res.json({ok:true});
   } catch(e) { console.error("COURIER_PUSH_SUBSCRIBE_FAILED:",e.message); res.status(500).json({ok:false,error:"Push обуна сақланмади."}); }
-});
-app.post("/api/courier/push-test", requireCourier, async (req, res) => {
-  try {
-    const result = await sendCourierPush(req.courierSession.courierId, { id: "TEST", name: "Push синови", total: 0 });
-    console.log("COURIER_PUSH_TEST_RESULT:", JSON.stringify({ courierId: req.courierSession.courierId, ...result }));
-    if (!result.configured) return res.status(503).json({ ok:false, error:"Серверда VAPID калитлари созланмаган.", push:result });
-    if (!result.subscriptions) return res.status(404).json({ ok:false, error:"Бу курьер учун Push обуна топилмади. Push'ни қайта ёқинг.", push:result });
-    if (!result.sent) return res.status(502).json({ ok:false, error:"Push серверга юборилмади. Render логидаги хатони текширинг.", push:result });
-    res.json({ ok:true, message:"Тест Push провайдерга юборилди. Телефонда хабарнома чиқишини текширинг.", push:result });
-  } catch(e) { console.error("COURIER_PUSH_TEST_FAILED:", e); res.status(500).json({ok:false,error:"Push синови хатоси: "+String(e.message||e).slice(0,180)}); }
 });
 app.post("/api/courier/logout", (_req, res) => {
   res.setHeader("Set-Cookie", `${COURIER_COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
